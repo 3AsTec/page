@@ -15,10 +15,8 @@
     <header>
         <div class="container">
             <div class="header-content">
-                <div class="logo">
-                    3AsTec
-                </div>
-                <button class="mobile-menu-btn">☰</button>
+                <a class="logo" href="#home"><img src="logo-header.png" alt="3AsTec" width="195" height="48"></a>
+                <button type="button" class="mobile-menu-btn" aria-label="Menu">☰</button>
                 <nav>
                     <ul id="nav-menu">
                         <li><a href="#home">Home</a></li>
@@ -27,9 +25,13 @@
                         <li><a href="#about">About</a></li>
                         <li><a href="#contact">Contact</a></li>
                     </ul>
-                    <div class="auth-buttons">
-                        <p href="#" class="auth-btn signin-btn" onclick="singupBox()">Sign Up</p>
-                        <p href="#" class="auth-btn login-btn" onclick="">Login</p>
+                    <div class="auth-buttons signed-out-only">
+                        <button type="button" class="auth-btn signin-btn" onclick="singupBox()">Sign Up</button>
+                        <button type="button" class="auth-btn login-btn" onclick="loginBox()">Login</button>
+                    </div>
+                    <div class="auth-buttons signed-in-only">
+                        <button type="button" class="auth-btn signin-btn" onclick="accountBox()">My Account</button>
+                        <button type="button" class="auth-btn login-btn" onclick="logOut()">Log out</button>
                     </div>
                 </nav>
             </div>
@@ -38,10 +40,13 @@
 
 
     <section class="hero" id="home">
-        <div class="container">
-            <h1>Transforming Data into Intelligent Solutions</h1>
-            <p>3A's Tec provides cutting-edge data intelligence and analytics technologies to empower your business decisions.</p>
-            <a href="#products" class="btn btn-primary">Explore Our Products</a>
+        <div class="container hero-content">
+            <div>
+                <h1>Transforming Data into Intelligent Solutions</h1>
+                <p>3A's Tec provides cutting-edge data intelligence and analytics technologies to empower your business decisions.</p>
+                <a href="#products" class="btn btn-primary">Explore Our Products</a>
+            </div>
+            <img class="hero-logo" src="logo.png" alt="3AsTec - AI &amp; Data Management Technologies" width="319" height="271">
         </div>
     </section>
 
@@ -147,9 +152,9 @@
         <div class="container">
             <h2>Ready to Transform Your Data Strategy?</h2>
             <p>Contact us today to learn how our solutions can help your business harness the power of data.</p>
-            <div class="cta-buttons">
-                <a href="#" class="cta-btn cta-signin">Sign In</a>
-                <a href="#" class="cta-btn cta-login">Login</a>
+            <div class="cta-buttons signed-out-only">
+                <button type="button" class="cta-btn cta-signin" onclick="singupBox()">Sign Up</button>
+                <button type="button" class="cta-btn cta-login" onclick="loginBox()">Login</button>
             </div>
         </div>
     </section>
@@ -197,8 +202,11 @@
 
     <script>
 
-        document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
-            document.getElementById('nav-menu').classList.toggle('show');
+        const menu = document.querySelector('nav');
+        document.querySelector('.mobile-menu-btn').addEventListener('click', () => menu.classList.toggle('show'));
+        // Choosing something closes the menu.
+        menu.addEventListener('click', event => {
+            if (event.target.closest('a, button')) menu.classList.remove('show');
         });
     </script>
 </body>

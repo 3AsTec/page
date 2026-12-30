@@ -1,0 +1,170 @@
+/* The box for sign-up, login and the account. webapp_v0.2.2.js loads this when the box is opened. */
+.floating {
+	margin: auto;
+	width: min(420px, calc(100% - 32px));
+	max-height: calc(100% - 32px);
+	overflow-y: auto;
+	border: none;
+	border-radius: 10px;
+	background: var(--brand) top / 100% 4px no-repeat white;
+	color: var(--dark);
+	box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.floating::backdrop {
+	background-color: rgba(15, 24, 43, 0.75);
+}
+
+.form-container {
+	padding: 30px;
+}
+
+.form-container h2 {
+	text-align: center;
+	margin-bottom: 20px;
+}
+
+.form-text {
+	margin-bottom: 20px;
+	color: var(--gray);
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+.form-group {
+	position: relative;
+	margin-bottom: 18px;
+}
+
+.form-group input,
+.form-group select {
+	width: 100%;
+	height: 52px;
+	padding: 20px 12px 6px;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+	background-color: white;
+	color: var(--dark);
+	font-size: 1rem;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+	outline: 2px solid var(--primary);
+	outline-offset: -1px;
+}
+
+/* The label lies in the empty field and moves up when there is something in it. */
+.form-group label {
+	position: absolute;
+	left: 13px;
+	top: 14px;
+	color: var(--gray);
+	pointer-events: none;
+	transition: all 0.15s;
+}
+
+.form-group input:focus + label,
+.form-group input:not(:placeholder-shown) + label,
+.form-group select:focus + label,
+.form-group select:valid + label {
+	top: 4px;
+	font-size: 0.75rem;
+}
+
+.form-text:empty {
+	display: none;
+}
+
+.form-check {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 18px;
+}
+
+.account-details {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 8px 16px;
+	margin-bottom: 24px;
+}
+
+.account-details dt,
+.account-apps p,
+.form-container h3 + p {
+	color: var(--gray);
+}
+
+.account-details dd {
+	overflow-wrap: anywhere;
+}
+
+.account-apps {
+	list-style: none;
+}
+
+.account-apps li {
+	margin-top: 10px;
+}
+
+.account-apps a {
+	color: var(--primary);
+	font-weight: 600;
+}
+
+.form-message {
+	margin-bottom: 12px;
+	color: #b91c1c;
+	font-size: 0.9rem;
+}
+
+.form-message.good {
+	color: #047857;
+}
+
+.form-message:empty {
+	display: none;
+}
+
+.form-container .btn {
+	width: 100%;
+	border: none;
+	background-color: var(--primary);
+	color: white;
+	font-size: 1rem;
+	cursor: pointer;
+}
+
+.form-container .btn:hover {
+	background-color: var(--primary-dark);
+}
+
+.form-container button:disabled {
+	opacity: 0.6;
+	cursor: wait;
+}
+
+.link-btn {
+	display: block;
+	margin: 14px auto 0;
+	border: none;
+	background: none;
+	color: var(--primary);
+	font-size: 0.95rem;
+	cursor: pointer;
+}
+
+.close-btn {
+	position: absolute;
+	top: 10px;
+	right: 12px;
+	width: 36px;
+	height: 36px;
+	border: none;
+	background: none;
+	color: var(--gray);
+	font-size: 1.6rem;
+	line-height: 1;
+	cursor: pointer;
+}
