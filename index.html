@@ -144,27 +144,50 @@
                 <p>Complete systems that run a whole part of your business</p>
             </div>
 
-            <div class="product-card solution-card">
-                <div class="product-img">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="3" y="4" width="18" height="17" rx="2" stroke="currentColor" stroke-width="2"/>
-                        <path d="M8 2V6M16 2V6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        <path d="M12 10V17M8.5 13.5H15.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                    </svg>
-                </div>
-                <div class="product-content">
-                    <span class="status">Coming soon</span>
-                    <h3>HOPRMS - Outpatient System</h3>
-                    <p>Runs an outpatient clinic from the booking to the bill. Doctors, assistants, accountants and the manager each have their own application, and all work with the same up-to-date information.</p>
-                    <ul>
-                        <li>Booked visits and the waiting queue</li>
-                        <li>Patient records, clinical notes and visit history</li>
-                        <li>Follow-up requests from the doctor</li>
-                        <li>Bills, payments, packages and price lists</li>
-                        <li>Performance of the clinic by day, doctor and service</li>
-                    </ul>
-                </div>
-            </div>
+            <!-- One li for each solution -->
+            <ul class="offer-list">
+                <li class="offer" id="hoprms">
+                    <div class="offer-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="17" rx="2" stroke="currentColor" stroke-width="2"/>
+                            <path d="M8 2V6M16 2V6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M12 10V17M8.5 13.5H15.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="offer-content">
+                        <span class="status">Coming soon</span>
+                        <h3>HOPRMS - Outpatient System</h3>
+                        <p>Runs an outpatient clinic from the booking to the bill. Doctors, assistants, accountants and the manager each have their own application, and all work with the same up-to-date information.</p>
+
+                        <h4>Features</h4>
+                        <ul class="offer-features">
+                            <li><strong>Visits and waiting queue</strong> Book visits, check patients in and call the next one. Every screen follows within seconds.</li>
+                            <li><strong>Patient records</strong> Symptoms, diagnosis, procedures, lab, radiology and medications, with the history of earlier visits.</li>
+                            <li><strong>Follow-ups</strong> The doctor asks for a follow-up, and the assistant books it.</li>
+                            <li><strong>Bills and payments</strong> Make and print bills, record payments and see what is still owed.</li>
+                            <li><strong>Packages and price lists</strong> Several services at one price, and separate prices, for example for each insurer.</li>
+                            <li><strong>Performance</strong> Visits, patients and income by day or month, doctor and service.</li>
+                        </ul>
+
+                        <h4>Works on the devices you already have</h4>
+                        <p>HOPRMS runs in the web browser, so there is nothing to install. Sign in on any device with an internet connection, and the screens fit its size.</p>
+                        <ul class="offer-devices">
+                            <li>
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" stroke="currentColor" stroke-width="2"/><path d="M11 18H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                                <div><strong>Phone</strong> See today's visits and the queue wherever you are.</div>
+                            </li>
+                            <li>
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" stroke="currentColor" stroke-width="2"/><path d="M11 18H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                                <div><strong>Tablet</strong> Open the patient's record and write notes beside the patient.</div>
+                            </li>
+                            <li>
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 21H16M12 17V21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                                <div><strong>Computer</strong> Run the front desk, print bills and follow the performance.</div>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
         </div>
     </section>
 
@@ -173,40 +196,49 @@
         <div class="container">
             <div class="section-title">
                 <h2>Our Applications</h2>
-                <p>Tools that work in your browser, with the camera of your phone or computer</p>
+                <p>Tools that work in your browser, with the camera of your phone, tablet or computer</p>
             </div>
 
-            <div class="products-grid">
+            <!-- One li for each application -->
+            <ul class="offer-list">
+                <li class="offer" id="barcode">
+                    <div class="offer-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M3 5V19M7 5V19M10 5V19M14 5V19M17 5V19M21 5V19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="offer-content">
+                        <span class="status">Coming soon</span>
+                        <h3>Barcode Detection</h3>
+                        <p>Finds the codes in a picture and reads what they say.</p>
+                        <ul class="offer-features">
+                            <li><strong>Product barcodes</strong> EAN, UPC, Code 128, Code 39 and more.</li>
+                            <li><strong>QR and other 2D codes</strong> QR Code, Data Matrix, Aztec and PDF417.</li>
+                            <li><strong>Camera or photo</strong> Point the camera at a code, or choose a photo you already have.</li>
+                        </ul>
+                    </div>
+                </li>
 
-                <div class="product-card">
-                    <div class="product-img">
-                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <li class="offer" id="cvod">
+                    <div class="offer-icon">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                             <path d="M3 8V5C3 3.89543 3.89543 3 5 3H8M16 3H19C20.1046 3 21 3.89543 21 5V8M21 16V19C21 20.1046 20.1046 21 19 21H16M8 21H5C3.89543 21 3 20.1046 3 19V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                             <circle cx="12" cy="9.5" r="2.5" stroke="currentColor" stroke-width="2"/>
                             <path d="M7.5 17C7.5 14.7909 9.51472 13.5 12 13.5C14.4853 13.5 16.5 14.7909 16.5 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                         </svg>
                     </div>
-                    <div class="product-content">
+                    <div class="offer-content">
                         <span class="status">Coming soon</span>
-                        <h3>Object Detection</h3>
-                        <p>Finds people, vehicles, animals and everyday objects in the camera picture.</p>
+                        <h3>CVOD - Object Detection</h3>
+                        <p>Computer vision that finds objects in the camera picture.</p>
+                        <ul class="offer-features">
+                            <li><strong>People and animals</strong> Persons, and animals such as cats, dogs and birds.</li>
+                            <li><strong>Vehicles</strong> Cars, buses, trucks, motorcycles and bicycles.</li>
+                            <li><strong>Everyday objects</strong> Chairs, bottles, bags, phones and many more.</li>
+                        </ul>
                     </div>
-                </div>
-
-
-                <div class="product-card">
-                    <div class="product-img">
-                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M3 5V19M7 5V19M10 5V19M14 5V19M17 5V19M21 5V19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <div class="product-content">
-                        <span class="status">Coming soon</span>
-                        <h3>Barcode and QR Code Reader</h3>
-                        <p>Finds and reads barcodes, QR codes and other 2D codes, such as Data Matrix and PDF417, with the camera or from a photo.</p>
-                    </div>
-                </div>
-            </div>
+                </li>
+            </ul>
         </div>
     </section>
 
@@ -289,14 +321,14 @@
                 <div class="footer-column">
                     <h3>Solutions</h3>
                     <ul>
-                        <li><a href="#solutions">HOPRMS</a></li>
+                        <li><a href="#hoprms">HOPRMS</a></li>
                     </ul>
                 </div>
                 <div class="footer-column">
                     <h3>Applications</h3>
                     <ul>
-                        <li><a href="#applications">Object Detection</a></li>
-                        <li><a href="#applications">Barcode Reader</a></li>
+                        <li><a href="#barcode">Barcode Detection</a></li>
+                        <li><a href="#cvod">CVOD</a></li>
                     </ul>
                 </div>
                 <div class="footer-column">
