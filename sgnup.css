@@ -1,4 +1,4 @@
-/* The box for sign-up, login and the account. webapp_v0.2.2.js loads this when the box is opened. */
+/* The forms: the box for sign-up, login and the account, and the contact form. */
 .floating {
 	margin: auto;
 	width: min(420px, calc(100% - 32px));
@@ -37,7 +37,8 @@
 }
 
 .form-group input,
-.form-group select {
+.form-group select,
+.form-group textarea {
 	width: 100%;
 	height: 52px;
 	padding: 20px 12px 6px;
@@ -48,8 +49,17 @@
 	font-size: 1rem;
 }
 
+.form-group textarea {
+	display: block;
+	height: auto;
+	padding-top: 26px;
+	line-height: inherit;
+	resize: vertical;
+}
+
 .form-group input:focus,
-.form-group select:focus {
+.form-group select:focus,
+.form-group textarea:focus {
 	outline: 2px solid var(--primary);
 	outline-offset: -1px;
 }
@@ -66,6 +76,8 @@
 
 .form-group input:focus + label,
 .form-group input:not(:placeholder-shown) + label,
+.form-group textarea:focus + label,
+.form-group textarea:not(:placeholder-shown) + label,
 .form-group select:focus + label,
 .form-group select:valid + label {
 	top: 4px;
@@ -111,6 +123,71 @@
 .account-apps a {
 	color: var(--primary);
 	font-weight: 600;
+}
+
+.link-btn + h3 {
+	margin-top: 24px;
+}
+
+.plan {
+	margin: 16px 0;
+	padding: 16px;
+	border: 1px solid #cbd5e1;
+	border-top: 3px solid var(--secondary);
+	border-radius: 8px;
+}
+
+.plan h3 {
+	color: var(--primary);
+}
+
+.plan .btn {
+	margin-top: 12px;
+}
+
+.form-container .plan .price {
+	color: var(--dark);
+	font-weight: 600;
+}
+
+.plan .form-group {
+	margin: 14px 0 0;
+}
+
+.form-container .balance {
+	margin-bottom: 8px;
+	color: var(--primary);
+	font-size: 2rem;
+	font-weight: 600;
+	text-align: center;
+}
+
+.balance + p {
+	margin-bottom: 12px;
+	color: var(--gray);
+	text-align: center;
+}
+
+/* What it was and the amount in one line, the details below. */
+.transaction {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 0 16px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid #cbd5e1;
+}
+
+.transaction p {
+	font-size: 0.9rem;
+	overflow-wrap: anywhere;
+}
+
+.transaction > :nth-child(even) {
+	text-align: right;
+}
+
+.form-container [hidden] {
+	display: none;
 }
 
 .form-message {

@@ -33,6 +33,11 @@ body {
 	line-height: 1.6;
 }
 
+/* So that the header does not touch the title after a click in the menu. */
+section {
+	scroll-margin-top: 40px;
+}
+
 .container {
 	width: 100%;
 	max-width: 1200px;
@@ -306,6 +311,57 @@ body:not(.signed-in) .signed-in-only {
 	flex-grow: 1;
 }
 
+.status {
+	align-self: flex-start;
+	margin-bottom: 10px;
+	padding: 2px 12px;
+	border-radius: 20px;
+	background-color: var(--light);
+	color: var(--primary);
+	font-size: 0.85rem;
+	font-weight: 600;
+}
+
+/* Solutions and Applications Sections. Their cards are as in Products. */
+.solutions {
+	padding: 80px 0;
+	background-color: white;
+}
+
+.applications {
+	padding: 80px 0;
+	background-color: var(--light);
+}
+
+/* One solution over the whole width, with its picture at the side. */
+.solution-card {
+	flex-direction: row;
+	background-color: var(--light);
+}
+
+.solution-card .product-img {
+	flex: 0 0 35%;
+	height: auto;
+	min-height: 200px;
+}
+
+.solution-card .status {
+	background-color: white;
+}
+
+.solution-card ul {
+	padding-left: 20px;
+	color: var(--gray);
+}
+
+.solution-card li {
+	margin-bottom: 6px;
+}
+
+.solution-card li::marker {
+	color: var(--secondary);
+}
+
 /* Magazine Section */
 .magazine-section {
 	background-color: white;
@@ -334,6 +390,31 @@ body:not(.signed-in) .signed-in-only {
 .about-content {
 	max-width: 800px;
 	margin: 0 auto;
+}
+
+/* Contact Section. The fields are in sgnup.css, as in the other forms. */
+.contact {
+	padding: 80px 0;
+	background-color: var(--light);
+}
+
+.contact-form {
+	max-width: 640px;
+	margin: 0 auto;
+	border-radius: 10px;
+	background-color: white;
+	box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.contact-form .count {
+	color: var(--gray);
+	font-size: 0.85rem;
+	text-align: right;
+}
+
+.trap {
+	position: absolute;
+	left: -9999px;
 }
 
 /* CTA Section */
@@ -403,7 +484,7 @@ footer {
 
 .footer-content {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
 	gap: 30px;
 	margin-bottom: 40px;
 }
@@ -439,7 +520,7 @@ footer {
 }
 
 /* Responsive Design */
-@media (max-width: 960px) {
+@media (max-width: 1120px) {
 	.mobile-menu-btn {
 		display: block;
 	}
@@ -468,6 +549,14 @@ footer {
 
 	nav ul li {
 		margin: 10px 0;
+	}
+
+	.solution-card {
+		flex-direction: column;
+	}
+
+	.solution-card .product-img {
+		flex-basis: 200px;
 	}
 
 	.hero-content {
