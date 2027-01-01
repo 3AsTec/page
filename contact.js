@@ -1,6 +1,5 @@
-// The address of the contact service, which deploy.sh in CAP\contact shows at the end. Until it is here, no
-// message can be sent.
-const CONTACT_API = '';
+// The address of the contact service, which deploy.sh in CAP\contact shows at the end.
+const CONTACT_API = 'https://bfpmc4h2s3.execute-api.eu-north-1.amazonaws.com/contact';
 
 // The contact form of the page. whileBusy and showMessage are in webapp_v0.2.2.js.
 {
@@ -25,7 +24,6 @@ const CONTACT_API = '';
 
 	// Throws an error with a message for the visitor when it was not sent.
 	async function sendMessage(entries) {
-		if (!CONTACT_API) throw new Error('Messages cannot be sent yet. Please try again later.');
 		let response;
 		try {
 			response = await fetch(CONTACT_API, {
