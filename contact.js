@@ -11,6 +11,11 @@ const CONTACT_API = 'https://bfpmc4h2s3.execute-api.eu-north-1.amazonaws.com/con
 	};
 	message.addEventListener('input', showCount);
 
+	// Links to the form that already know the topic.
+	for (const link of document.querySelectorAll('a[data-topic]')) {
+		link.addEventListener('click', () => { form.elements.topic.value = link.dataset.topic; });
+	}
+
 	form.addEventListener('submit', event => {
 		// Without this the browser would load the page again, with the message in its address.
 		event.preventDefault();

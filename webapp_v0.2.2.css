@@ -452,20 +452,100 @@ body:not(.signed-in) .signed-in-only {
 	margin-bottom: 15px;
 }
 
-.desc {
-	margin-bottom: 15px;
-	color: var(--gray);
-}
-
 /* About Section */
 .about {
 	padding: 80px 0;
 	background-color: white;
 }
 
+.section-title .about-label {
+	margin-bottom: 10px;
+	color: var(--secondary);
+	font-weight: 600;
+}
+
 .about-content {
-	max-width: 800px;
-	margin: 0 auto;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+	gap: 40px;
+	align-items: center;
+}
+
+.about-content h3 {
+	margin-bottom: 20px;
+	font-size: 1.4rem;
+}
+
+.about-gains,
+.about-start ol {
+	display: grid;
+	gap: 20px;
+	list-style: none;
+}
+
+.about-gains {
+	color: var(--gray);
+}
+
+.about-gains li {
+	padding-left: 15px;
+	border-left: 3px solid var(--secondary);
+}
+
+.about-content strong {
+	display: block;
+}
+
+.about-gains strong {
+	color: var(--dark);
+}
+
+/* The steps to become a customer, in the dark colours of the header. */
+.about-start {
+	padding: 40px 30px;
+	border-radius: 10px;
+	background: var(--night);
+	color: white;
+}
+
+.about-start ol {
+	margin-bottom: 30px;
+	counter-reset: step;
+}
+
+.about-start li {
+	position: relative;
+	min-height: 40px;
+	padding-left: 60px;
+	counter-increment: step;
+}
+
+.about-start li::before {
+	content: counter(step);
+	position: absolute;
+	left: 0;
+	top: 4px;
+	width: 40px;
+	border-radius: 50%;
+	background-color: var(--accent);
+	color: var(--navy);
+	font-weight: 600;
+	line-height: 40px;
+	text-align: center;
+}
+
+.about-start .btn {
+	margin-right: 20px;
+}
+
+.about-link {
+	display: inline-block;
+	padding: 12px 0;
+	color: white;
+}
+
+.about-link:hover {
+	color: var(--accent);
 }
 
 /* Contact Section. The fields are in sgnup.css, as in the other forms. */
