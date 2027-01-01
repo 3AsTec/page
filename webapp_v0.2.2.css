@@ -628,6 +628,63 @@ body:not(.signed-in) .signed-in-only {
 	left: -9999px;
 }
 
+/* paypal.html: the balance and the form, and beside it how it works. The form is in sgnup.css. */
+.paypal {
+	padding: 60px 0 80px;
+	background-color: var(--light);
+}
+
+.paypal h1 {
+	margin-bottom: 15px;
+	font-size: 2rem;
+}
+
+.paypal-content {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+	gap: 40px;
+	align-items: start;
+}
+
+.paypal .contact-form {
+	width: 100%;
+}
+
+.paypal .about-start h2 {
+	margin-bottom: 20px;
+	font-size: 1.4rem;
+}
+
+.paypal .about-start strong {
+	display: block;
+}
+
+.copyright a {
+	color: var(--silver);
+}
+
+/* paypal.html has no menu, so its buttons stay beside the logo on a phone too. */
+@media (max-width: 520px) {
+	.header-content > .auth-buttons {
+		gap: 8px;
+	}
+
+	.header-content > .auth-buttons .auth-btn {
+		padding: 5px 12px;
+		font-size: 0.9rem;
+		white-space: nowrap;
+	}
+
+	.logo-small {
+		width: 130px;
+		height: auto;
+	}
+
+	.paypal .contact-form {
+		padding: 30px 20px;
+	}
+}
+
 /* CTA Section */
 .cta {
 	padding: 80px 0;

@@ -154,6 +154,29 @@
 	margin: 14px 0 0;
 }
 
+/* Usual amounts, which fill in the field below them. */
+.amounts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.amounts button {
+	padding: 8px;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+	background-color: white;
+	color: var(--primary);
+	font-size: 1rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.amounts button:hover {
+	border-color: var(--primary);
+}
+
 .form-container .balance {
 	margin-bottom: 8px;
 	color: var(--primary);

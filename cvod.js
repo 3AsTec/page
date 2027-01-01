@@ -1,6 +1,6 @@
-// The address of object detection, which deploy.sh in CAP\AWS-setup shows at the end. It ends with /cvod/detect.
+// The address of object detection, which deploy.sh in CAP\CVOD\AWS-setup shows at the end. It ends with /cvod/detect.
 // While it is empty, the page says "Coming soon" and has no button for the camera.
-const CVOD_API = '';
+const CVOD_API = 'https://t0r5qo7zrb.execute-api.eu-north-1.amazonaws.com/cvod/detect';
 
 // The camera of CVOD: shows the picture, sends it to CVOD, and draws the boxes that come back. It is made from
 // CAP\CVOD\web\camera.js. The box, the sign-in and appPages are in webapp_v0.2.2.js.
