@@ -9,13 +9,13 @@
     <title>3A's Tec - Data Intelligence Solutions</title>
 	<!-- Change the date after v= here and at the scripts whenever one of these files changes. Otherwise browsers may
 	     use an old copy of it with the new page, and the page looks broken. -->
-	<link rel="stylesheet" href="webapp_v0.2.2.css?v=2027-01-01">
+	<link rel="stylesheet" href="webapp_v0.2.2.css?v=2027-01-01b">
 	<!-- The style of all forms. With this id, webapp_v0.2.2.js does not load it again. -->
 	<link rel="stylesheet" href="sgnup.css?v=2027-01-01" id="boxStyle">
 </head>
 <body>
 
-	<script src="webapp_v0.2.2.js?v=2027-01-01"></script>
+	<script src="webapp_v0.2.2.js?v=2027-01-01b"></script>
     <header>
         <div class="container">
             <div class="header-content">
@@ -238,6 +238,8 @@
                             <li><strong>Vehicles</strong> Cars, buses, trucks, motorcycles and bicycles.</li>
                             <li><strong>Everyday objects</strong> Chairs, bottles, bags, phones and many more.</li>
                         </ul>
+                        <!-- cvod.js shows it as soon as CVOD has an address there, and then removes "Coming soon" -->
+                        <button type="button" class="btn btn-primary offer-btn" id="openCamera" hidden>Open the Camera</button>
                     </div>
                 </li>
             </ul>
@@ -388,5 +390,6 @@
         });
     </script>
     <script src="contact.js?v=2027-01-01"></script>
+    <script src="cvod.js?v=2027-01-01"></script>
 </body>
 </html>

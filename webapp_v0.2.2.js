@@ -208,10 +208,11 @@ function countryName(code) {
 
 // ---- Login and forgotten password ----
 
-function showLogin(container) {
+// After that, next(container) shows what the user wanted.
+function showLogin(container, next = showAccount) {
 	showForm(container, LOGIN_FORM, async ({ username, password, keep }) => {
 		startSignIn(await callUsers('POST', '/login', { username: username.trim(), password }), keep === 'on');
-		await showAccount(container);
+		await next(container);
 	});
 }
 
@@ -234,6 +235,10 @@ function showReset(container, reset, email) {
 
 
 // ---- My account ----
+
+// Applications that open in this box instead of at their own address: the name, and the function that shows it.
+// Their scripts, such as cvod.js, add them.
+const appPages = {};
 
 async function showAccount(container, greeting = '') {
 	const loaded = await loadPage(container, 'My Account', greeting, async () => {
@@ -274,6 +279,14 @@ async function showAccount(container, greeting = '') {
 		const link = document.createElement('a');
 		link.href = app.address;
 		link.textContent = app.title;
+		const showApp = appPages[app.name];
+		if (showApp) {
+			link.href = '#' + app.name;
+			link.addEventListener('click', event => {
+				event.preventDefault();
+				showApp(container);
+			});
+		}
 		const item = document.createElement('li');
 		item.append(link);
 		if (app.description) item.append(paragraph(app.description));
@@ -303,8 +316,8 @@ async function loadPage(container, title, text, load) {
 }
 
 // For when the sign-in has ended.
-function askToLogIn(container) {
-	showLogin(container);
+function askToLogIn(container, next) {
+	showLogin(container, next);
 	showMessage(container.querySelector('form'), 'Please log in again.');
 }
 

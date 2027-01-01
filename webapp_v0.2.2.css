@@ -438,6 +438,61 @@ body:not(.signed-in) .signed-in-only {
 	color: var(--secondary);
 }
 
+.offer-btn {
+	margin-top: 25px;
+	border: none;
+	font-size: 1rem;
+	cursor: pointer;
+}
+
+.offer-btn[hidden] {
+	display: none;
+}
+
+.offer-btn:hover {
+	background-color: var(--primary);
+	color: white;
+}
+
+/* The camera of CVOD, in the box of sgnup.css. cvod.js gives the picture the shape of the camera. */
+.floating.wide {
+	width: min(760px, calc(100% - 32px));
+}
+
+.camera-picture {
+	position: relative;
+	/* At most 60% of the height of the window, so that the buttons below fit too. */
+	max-width: calc(60vh * 16 / 9);
+	margin: 0 auto 20px;
+	border-radius: 8px;
+	overflow: hidden;
+	background-color: black;
+	aspect-ratio: 16 / 9;
+}
+
+.camera-picture video,
+.camera-picture canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.camera-buttons {
+	display: flex;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+.form-container .camera-buttons button:disabled {
+	cursor: not-allowed;
+}
+
+.camera-status {
+	color: var(--gray);
+	text-align: center;
+}
+
 /* Magazine Section */
 .magazine-section {
 	background-color: white;
