@@ -82,9 +82,8 @@ const RESET_FORM = `
 // ---- The box ----
 
 // Called by the buttons of the page.
-function singupBox() { openBox(showSignup); }
-function loginBox() { openBox(showLogin); }
-function accountBox() { openBox(showAccount); }
+function singupBox() { openBox(container => showSignup(container)); }
+function loginBox() { openBox(container => showLogin(container)); }
 
 // Opens the box and lets show(container) fill it.
 function openBox(show) {
@@ -117,7 +116,8 @@ function loadBoxStyle(next) {
 }
 
 // Puts a form in the box. When it is sent, action gets the entries; an error that it throws is shown.
-function showForm(container, html, action) {
+// next(container, text) is what the user wanted: it is shown after the login, and also after signing up instead.
+function showForm(container, html, action, next) {
 	container.innerHTML = html;
 	const form = container.querySelector('form');
 	form.addEventListener('submit', event => {
@@ -127,8 +127,8 @@ function showForm(container, html, action) {
 		whileBusy(form, () => action(entries));
 	});
 	const pages = { login: showLogin, signup: showSignup, forgot: showForgot };
-	form.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => pages[button.dataset.open](container)));
-	form.querySelector('[autofocus]').focus();
+	form.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => pages[button.dataset.open](container, next)));
+	form.querySelector('[autofocus]')?.focus();
 	return form;
 }
 
@@ -159,7 +159,7 @@ function showMessage(form, text, good = false) {
 
 // ---- Sign up ----
 
-function showSignup(container) {
+function showSignup(container, next = goToAccount) {
 	const form = showForm(container, SIGNUP_FORM, async entries => {
 		const username = entries.username.trim();
 		const { email, country, password } = entries;
@@ -169,18 +169,18 @@ function showSignup(container) {
 		checkNewPassword(entries);
 		if (password.toLowerCase() === username.toLowerCase()) throw new Error('The password must be different from the username.');
 		const { registration } = await callUsers('POST', '/register', { username, email, country, password });
-		showConfirm(container, registration, email);
-	});
+		showConfirm(container, registration, email, next);
+	}, next);
 	COUNTRY_CODES.map(code => ({ code, name: countryName(code) }))
 		.sort((a, b) => a.name.localeCompare(b.name, 'en'))
 		.forEach(country => form.elements.country.add(new Option(country.name, country.code)));
 }
 
 // Asks for the emailed code. The right code creates the account and signs in.
-function showConfirm(container, registration, email) {
+function showConfirm(container, registration, email, next) {
 	const form = showForm(container, CONFIRM_FORM, async ({ code }) => {
 		startSignIn(await callUsers('POST', '/register/confirm', { registration, code: code.trim() }), false);
-		await showStart(container, 'Welcome! Your account has been created.');
+		await next(container, 'Welcome! Your account has been created.');
 	});
 	container.querySelector('#sentTo').textContent = email;
 	onResend(form, () => callUsers('POST', '/register/resend', { registration }));
@@ -208,129 +208,68 @@ function countryName(code) {
 
 // ---- Login and forgotten password ----
 
-// After that, next(container) shows what the user wanted.
-function showLogin(container, next = showStart) {
+function showLogin(container, next = goToAccount) {
 	showForm(container, LOGIN_FORM, async ({ username, password, keep }) => {
 		startSignIn(await callUsers('POST', '/login', { username: username.trim(), password }), keep === 'on');
 		await next(container);
-	});
+	}, next);
 }
 
-function showForgot(container) {
+function showForgot(container, next = goToAccount) {
 	showForm(container, FORGOT_FORM, async ({ email }) => {
 		const { reset } = await callUsers('POST', '/password/forgot', { email });
-		showReset(container, reset, email);
-	});
+		showReset(container, reset, email, next);
+	}, next);
 }
 
-function showReset(container, reset, email) {
+function showReset(container, reset, email, next) {
 	const form = showForm(container, RESET_FORM, async entries => {
 		checkNewPassword(entries);
 		startSignIn(await callUsers('POST', '/password/reset', { reset, code: entries.code.trim(), password: entries.password }), false);
-		await showStart(container, 'Your new password has been saved.');
+		await next(container, 'Your new password has been saved.');
 	});
 	container.querySelector('#sentTo').textContent = email;
 	onResend(form, async () => { ({ reset } = await callUsers('POST', '/password/forgot', { email })); });
 }
 
 
-// ---- My account ----
+// ---- Solutions and applications ----
 
-// Shows what a signed-in user sees first: the balance on paypal.html, and in the box the account.
-function showStart(container, text) {
-	return isPayPalPage(container) ? showBalance(container, text) : showAccount(container, text);
-}
+// The single-page web apps of this website, besides the home page. Their scripts, such as cvod.js, add them, and each
+// has its own page, which page.js opens. Each has:
+//   title, short      its name, and a short one for the menu
+//   page              its page, such as cvod.html
+//   section, text     where it is on the home page, and what it does (not for the account)
+//   catalog           its name in the catalog of the user management
+//   ready             false while it is not online: then it cannot be opened
+//   show(area)        fills the area, and can return what to do when the user leaves
+const apps = {};
 
-function isPayPalPage(container) { return container.id === 'topUp'; }
+// When each user last used each of them, in this browser: {"username": {"cvod": milliseconds}}.
+const USES = '3astec.uses';
+const savedUses = () => JSON.parse(localStorage.getItem(USES)) ?? {};
 
-// Applications that open in this box instead of at their own address: the name, and the function that shows it.
-// Their scripts, such as cvod.js, add them.
-const appPages = {};
-
-async function showAccount(container, greeting = '') {
-	const loaded = await loadPage(container, 'My Account', greeting, async () => {
-		const [account, offer] = await Promise.all([callSignedIn('GET', '/me'), callUsers('GET', '/plans')]);
-		return { account, offer };
+// Opens the box with the login, from which new users can sign up. After either, it closes and next() runs.
+function logInFor(app, next, text = `To use ${app.title}, log in or create an account.`) {
+	openBox(container => {
+		showLogin(container, () => {
+			container.closest('dialog').close();
+			next();
+		});
+		showMessage(container.querySelector('form'), text, true);
 	});
-	if (!loaded) return;
-	const { account, offer } = loaded;
-
-	const { tier, requestedTier } = account.subscription;
-	// Users pay from their balance. Plans are shown only when there are some to buy, or the user has one.
-	const hasPlans = tier !== 'free' || requestedTier || offer.tiers.some(plan => plan.tier !== 'free' && plan.price);
-	const details = document.createElement('dl');
-	details.className = 'account-details';
-	addDetail(details, 'Username', account.username);
-	addDetail(details, 'Email', account.email);
-	addDetail(details, 'Country', countryName(account.country));
-	addDetail(details, 'Balance', moneyText(account.balance));
-	if (hasPlans) addDetail(details, 'Plan', planText(account.subscription));
-	if (requestedTier) addDetail(details, 'Requested plan', TIER_NAMES[requestedTier] + ', waiting for payment');
-	container.append(details,
-		button('Balance and top-up', 'btn', () => location.assign('paypal.html')),
-		button('Statement', 'link-btn', () => showStatement(container)));
-	if (hasPlans) {
-		container.append(button('Plans', 'link-btn', () => showPlans(container)),
-			button('Payments for plans', 'link-btn', () => showPayments(container)));
-	}
-	if (account.administrator) container.append(button('Administration', 'link-btn', () => showAdministration(container)));
-	container.append(heading('My applications'));
-
-	if (account.applications.length === 0) {
-		container.append(paragraph('There are no applications for you yet.'));
-		return;
-	}
-	const list = document.createElement('ul');
-	list.className = 'account-apps';
-	for (const app of account.applications) {
-		const link = document.createElement('a');
-		link.href = app.address;
-		link.textContent = app.title;
-		const showApp = appPages[app.name];
-		if (showApp) {
-			link.href = '#' + app.name;
-			link.addEventListener('click', event => {
-				event.preventDefault();
-				showApp(container);
-			});
-		}
-		const item = document.createElement('li');
-		item.append(link);
-		if (app.description) item.append(paragraph(app.description));
-		list.append(item);
-	}
-	container.append(list);
 }
 
-// Shows the title, loads what the page needs, and then shows the text. Returns null when it could not be loaded.
-async function loadPage(container, title, text, load) {
-	container.innerHTML = '<h2></h2><p class="form-text" role="status">Loading...</p>';
-	container.querySelector('h2').textContent = title;
-	const status = container.querySelector('.form-text');
-	try {
-		const answer = await load();
-		status.textContent = text;
-		return answer;
-	}
-	catch (error) {
-		if (!savedSignIn()) askToLogIn(container);
-		else {
-			status.textContent = [text, error.message].filter(Boolean).join(' ');
-			container.append(button('Try again', 'btn', () => showStart(container)));
-		}
-		return null;
-	}
+// After a login that was not for something else. The account shows the text.
+const NOTICE = '3astec.notice';
+
+function goToAccount(container, text) {
+	if (text) sessionStorage.setItem(NOTICE, text);
+	location.assign('account.html');
 }
 
-// For when the sign-in has ended.
-function askToLogIn(container, next) {
-	showLogin(container, next);
-	showMessage(container.querySelector('form'), 'Please log in again.');
-}
 
-function planText({ tier, paidUntil }) {
-	return TIER_NAMES[tier] + (tier !== 'free' && paidUntil ? ', until ' + longDate(paidUntil) : '');
-}
+// ---- Parts of pages ----
 
 function button(text, className, action) {
 	const element = document.createElement('button');
@@ -341,364 +280,20 @@ function button(text, className, action) {
 	return element;
 }
 
-function addDetail(list, name, value) {
-	const term = document.createElement('dt');
-	term.textContent = name;
-	const description = document.createElement('dd');
-	description.textContent = value;
-	list.append(term, description);
-}
-
-function heading(text) {
-	const element = document.createElement('h3');
-	element.textContent = text;
-	return element;
-}
-
 function paragraph(text) {
 	const element = document.createElement('p');
 	element.textContent = text;
 	return element;
 }
 
-function moneyText({ amount, currency }) {
-	return `${amount} ${currency}`.trim();
-}
-
-// From a date such as 2027-01-31.
-function longDate(day) {
-	return new Date(day + 'T00:00:00Z').toLocaleDateString('en', { dateStyle: 'long', timeZone: 'UTC' });
-}
-
-
-// ---- Balance and top-up ----
-
-// Users top up their balance, and the applications take the price of what is used from it.
-async function showBalance(container, text = '') {
-	const balance = await loadPage(container, 'Balance', text, () => callSignedIn('GET', '/me/balance'));
-	if (!balance) return;
-	const { payPal, openPayment, paymentInstructions } = balance;
-
-	const amount = paragraph(moneyText(balance));
-	amount.className = 'balance';
-	container.append(amount, paragraph('The use of our solutions and applications is paid from your balance. You can top up at any time.'));
-	container.insertAdjacentHTML('beforeend', MESSAGE);
-	if (payPal && openPayment) container.append(unfinishedPayment(container));
-	if (payPal) container.append(topUpForm(container, balance));
-	if (paymentInstructions) {
-		const other = card(payPal ? 'Other ways to pay' : 'Top up');
-		other.append(paragraph(paymentInstructions));
-		container.append(other);
-	}
-	if (!payPal && !paymentInstructions) container.append(paragraph('Paying with PayPal is not possible at the moment. To top up, please contact us.'));
-	container.append(button('Statement', 'link-btn', () => showStatement(container)));
-	if (!isPayPalPage(container)) container.append(backButton(container));
-}
-
-function backButton(container) {
-	return button(isPayPalPage(container) ? 'Back to my balance' : 'Back to my account', 'link-btn', () => showStart(container));
-}
-
-const USUAL_AMOUNTS = [10, 20, 50, 100];
-
-// Short, so that the label fits on a phone: 5 and not 5.00.
-const withoutZeros = amount => amount.replace(/\.0+$/, '');
-
-function topUpForm(container, { minimum, maximum, currency }) {
-	const form = document.createElement('form');
-	form.className = 'plan';
-	form.innerHTML = '<h3>Top up</h3><div class="amounts"></div>' + field('amount', '', 'type="text" inputmode="decimal" autocomplete="off"')
-		+ '<button type="submit" class="btn">Pay with PayPal</button>';
-	form.querySelector('label').textContent = `Amount (${withoutZeros(minimum)} to ${withoutZeros(maximum)} ${currency})`;
-	form.querySelector('.amounts').append(...USUAL_AMOUNTS.filter(amount => amount >= minimum && amount <= maximum)
-		.map(amount => button(amount, '', () => { form.elements.amount.value = amount; })));
-	form.addEventListener('submit', event => {
-		event.preventDefault();
-		runAction(container, () => pay(container, '/me/top-ups', { amount: enteredAmount(form) }));
+// The menu of phones: the button opens it, and choosing something closes it.
+document.addEventListener('DOMContentLoaded', () => {
+	const menu = document.querySelector('nav');
+	document.querySelector('.mobile-menu-btn').addEventListener('click', () => menu.classList.toggle('show'));
+	menu.addEventListener('click', event => {
+		if (event.target.closest('a, button')) menu.classList.remove('show');
 	});
-	return form;
-}
-
-// The service checks this again. Some people write 20,50.
-function enteredAmount(form) {
-	const amount = form.elements.amount.value.trim().replace(',', '.');
-	if (!/^-?\d{1,9}(\.\d{1,6})?$/.test(amount)) throw new Error('Please enter an amount such as 20 or 20.50.');
-	return amount;
-}
-
-function card(title) {
-	const element = document.createElement('div');
-	element.className = 'plan';
-	element.append(heading(title));
-	return element;
-}
-
-function unfinishedPayment(container) {
-	const element = card('Unfinished payment');
-	element.append(paragraph('You started a payment. If you approved it at PayPal, this completes it.'),
-		button('Check my payment', 'btn', () => runAction(container, () => checkPayment(container))));
-	return element;
-}
-
-const TRANSACTION_NAMES = { 'top-up': 'Top-up', charge: 'Use', refund: 'Given back', correction: 'Correction' };
-
-async function showStatement(container) {
-	const answer = await loadPage(container, 'Statement', '', () => callSignedIn('GET', '/me/transactions'));
-	if (!answer) return;
-	if (answer.transactions.length === 0) container.append(paragraph('There is nothing here yet.'));
-	const list = document.createElement('ul');
-	list.className = 'account-apps';
-	container.append(list);
-	container.insertAdjacentHTML('beforeend', MESSAGE);
-	const more = button('Show more', 'btn', () => runAction(container, async () => {
-		addPage(await callSignedIn('GET', '/me/transactions?after=' + encodeURIComponent(next)));
-	}));
-	container.append(more, backButton(container));
-
-	let next;
-	const addPage = page => {
-		next = page.next;
-		more.hidden = !next;
-		list.append(...page.transactions.map(transactionItem));
-	};
-	addPage(answer);
-}
-
-function transactionItem({ time, type, amount, balance, currency, application, description }) {
-	const item = document.createElement('li');
-	item.className = 'transaction';
-	const title = document.createElement('strong');
-	title.textContent = [TRANSACTION_NAMES[type], application].filter(Boolean).join(': ');
-	const sum = document.createElement('strong');
-	sum.textContent = (amount.startsWith('-') ? '' : '+') + moneyText({ amount, currency });
-	const day = new Date(time).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' });
-	item.append(title, sum, paragraph([day, description].filter(Boolean).join(', ')), paragraph('Balance ' + balance));
-	return item;
-}
-
-
-// ---- Administration ----
-
-// Only for administrators; the service checks that for each call.
-function showAdministration(container) {
-	showForm(container, `
-		<form>
-			<h2>Administration</h2>
-			${field('username', 'Username', 'type="text" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus')}
-			${MESSAGE}
-			<button type="submit" class="btn">Show this user</button>
-		</form>`, async ({ username }) => showUser(container, await callSignedIn('GET', '/admin/users/' + encodeURIComponent(username.trim()))));
-	container.append(button('Keys for applications', 'link-btn', () => showAppKeys(container)),
-		button('Back to my account', 'link-btn', () => showAccount(container)));
-}
-
-function showUser(container, user, text = '') {
-	const form = showForm(container, `
-		<form>
-			<h2></h2>
-			<p class="form-text"></p>
-			<dl class="account-details"></dl>
-			${field('amount', 'Amount (with - to take away)', 'type="text" inputmode="text" autocomplete="off" autofocus')}
-			${field('note', 'Note, which the user can read', 'type="text" autocomplete="off" maxlength="200"').replace(' required', '')}
-			${MESSAGE}
-			<button type="submit" class="btn">Change the balance</button>
-		</form>`, async ({ note }) => {
-		const amount = enteredAmount(form);
-		try {
-			const changed = await callSignedIn('POST', `/admin/users/${encodeURIComponent(user.username)}/balance`, { amount, note });
-			showUser(container, changed, `Recorded: ${amount}`);
-		}
-		catch (error) {
-			// Without an answer, the change can have been made. Sending it again would make it twice.
-			if (!error.status) throw new Error('There was no answer, so this may be recorded already. Show this user again and look at the newest changes before you repeat it.');
-			throw error;
-		}
-	});
-	form.querySelector('h2').textContent = user.username;
-	form.querySelector('.form-text').textContent = text;
-	const details = form.querySelector('dl');
-	addDetail(details, 'Email', user.email);
-	addDetail(details, 'Country', countryName(user.country));
-	addDetail(details, 'Balance', moneyText(user.balance));
-
-	const list = document.createElement('ul');
-	list.className = 'account-apps';
-	list.append(...user.transactions.map(transactionItem));
-	container.append(button('Another user', 'link-btn', () => showAdministration(container)), heading('Newest changes'),
-		user.transactions.length > 0 ? list : paragraph('There is nothing here yet.'));
-}
-
-function showAppKeys(container) {
-	const form = showForm(container, `
-		<form>
-			<h2>Keys for applications</h2>
-			<p class="form-text">With its key, the server of an application can take money from the balance of its users. A new key replaces the old one of this application at once.</p>
-			${field('name', 'Application, such as cvbdr', 'type="text" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus')}
-			${MESSAGE}
-			<button type="submit" class="btn">Make a new key</button>
-			<p class="form-text" id="appKey"></p>
-		</form>`, async ({ name }) => {
-		const { key } = await callSignedIn('POST', `/admin/apps/${encodeURIComponent(name.trim())}/key`);
-		form.querySelector('#appKey').textContent = key;
-		showMessage(form, 'Copy the key below now. It is not shown again. Never put it in a web page.', true);
-	});
-	container.append(button('Back', 'link-btn', () => showAdministration(container)));
-}
-
-
-// ---- Plans and payment ----
-
-// The user pays at PayPal, so no card or bank details are entered here. The service then sends the browser
-// back to this page (PaymentPage in parameters.txt of usrman) with one of these words, as ?payment=completed.
-const PAYMENT_RESULTS = {
-	'completed': 'Your payment is complete.',
-	'pending': 'PayPal is still checking your payment. Please check again later.',
-	'not-charged': 'The payment was not made, so nothing was charged.',
-	'refunded': 'This payment was refunded.',
-	'contact-us': 'Your payment has arrived, but you already had a higher plan. Please contact us about this payment.',
-	'unknown': 'We do not know yet what came of your payment. Please check it before you pay again.'
-};
-
-async function showPlans(container, text = '') {
-	const loaded = await loadPage(container, 'Plans', text, async () => {
-		const account = await callSignedIn('GET', '/me');
-		return { account, offer: await callUsers('GET', '/plans?country=' + account.country) };
-	});
-	if (!loaded) return;
-	const { account: { subscription }, offer } = loaded;
-
-	container.append(paragraph('Your plan: ' + planText(subscription)));
-	if (offer.payPal && subscription.openPayment) container.append(unfinishedPayment(container));
-	container.insertAdjacentHTML('beforeend', MESSAGE);
-	offer.tiers.filter(plan => plan.tier !== 'free').forEach(plan => container.append(planCard(container, plan, offer, subscription)));
-	container.append(button('Back to my account', 'link-btn', () => showAccount(container)));
-}
-
-function planCard(container, plan, offer, subscription) {
-	const { tier, title, price, addedApplications } = plan;
-	const element = card(title);
-	const period = offer.months === 1 ? '1 month' : offer.months + ' months';
-	const priceLine = paragraph(price ? `${price} ${offer.currency} for ${period}` : 'Price on request');
-	priceLine.className = 'price';
-	element.append(priceLine);
-	if (addedApplications.length > 0) element.append(paragraph('Adds: ' + addedApplications.map(app => app.title).join(', ')));
-
-	const order = Object.keys(TIER_NAMES);
-	const isCurrent = tier === subscription.tier;
-	if (order.indexOf(tier) < order.indexOf(subscription.tier)) {
-		element.append(paragraph('Included in your plan.'));
-		return element;
-	}
-	const canPayOnline = offer.payPal && price;
-	if (canPayOnline) {
-		element.append(paragraph(isCurrent ? `Adds ${period} to the time you have left.`
-			: subscription.tier !== 'free' ? `Starts at once and replaces the rest of your ${TIER_NAMES[subscription.tier]} plan.`
-			: 'Starts at once.'));
-		element.append(paragraph('You pay once. It does not renew by itself.'));
-		element.append(button(isCurrent ? 'Renew with PayPal' : 'Pay with PayPal', 'btn',
-			() => runAction(container, () => pay(container, '/me/payments', { tier }))));
-	}
-	if (subscription.requestedTier === tier) {
-		element.append(paragraph('You asked for this plan. It starts when we have recorded your payment.'));
-		if (offer.paymentInstructions) element.append(paragraph(offer.paymentInstructions));
-	}
-	else if (!canPayOnline || offer.paymentInstructions) {
-		element.append(button(canPayOnline ? 'Pay another way' : isCurrent ? 'Ask to renew' : 'Ask for this plan', canPayOnline ? 'link-btn' : 'btn',
-			() => runAction(container, () => askForPlan(container, tier))));
-	}
-	return element;
-}
-
-// Runs an action of a button in a page of the account. When the sign-in has ended, asks to log in.
-function runAction(container, action) {
-	return whileBusy(container, async () => {
-		try {
-			await action();
-		}
-		catch (error) {
-			if (savedSignIn()) throw error;
-			askToLogIn(container);
-		}
-	});
-}
-
-// Starts a payment for a plan or for the balance, and goes to PayPal.
-async function pay(container, path, order) {
-	const answer = await callSignedIn('POST', path, order);
-	// An earlier payment had arrived already, so no new one was started.
-	if (answer.status !== 'approve') return showPaymentAnswer(container, answer);
-	const address = new URL(answer.approveUrl);
-	if (address.protocol !== 'https:' || !/(^|\.)paypal\.com$/.test(address.hostname)) throw new Error('The payment page is not at PayPal, so it was not opened.');
-	showMessage(container, 'Opening PayPal...', true);
-	location.assign(address);
-}
-
-async function checkPayment(container) {
-	return showPaymentAnswer(container, await callSignedIn('POST', '/me/payments/check'));
-}
-
-async function askForPlan(container, tier) {
-	await callSignedIn('POST', '/me/subscription', { tier });
-	await showPlans(container, 'We have received your request.');
-}
-
-function showPaymentAnswer(container, { status, message }) {
-	// The access token still has the old plan. The next call gets a new one.
-	access = null;
-	return showPaymentResult(container, status, message);
-}
-
-function showPaymentResult(container, status, message = PAYMENT_RESULTS[status]) {
-	if (!savedSignIn()) {
-		askToLogIn(container, () => showPaymentResult(container, status, message));
-		showMessage(container.querySelector('form'), 'You are back from PayPal. Log in to see your balance and your payment.', true);
-		return;
-	}
-	// After these the user may want to try or check again, which is done with the balance.
-	const again = ['pending', 'not-charged', 'unknown'].includes(status);
-	return again ? showBalance(container, message) : showStart(container, message);
-}
-
-// Fills paypal.html. PayPal sends the browser back there with ?payment=...
-function showPayPalPage() {
-	const entries = new URLSearchParams(location.search);
-	const container = document.getElementById('topUp');
-	if (!container) {
-		// Applications send their users to /?top-up.
-		if (entries.has('payment') || entries.has('top-up')) location.replace('paypal.html' + location.search);
-		return;
-	}
-	// So that loading the page again does not show the result again.
-	history.replaceState(null, '', location.pathname);
-	const status = entries.get('payment');
-	if (Object.hasOwn(PAYMENT_RESULTS, status)) showPaymentResult(container, status);
-	else if (savedSignIn()) showBalance(container);
-	else {
-		showLogin(container);
-		showMessage(container.querySelector('form'), 'Log in to see your balance and to top up.', true);
-	}
-}
-
-document.addEventListener('DOMContentLoaded', showPayPalPage);
-
-async function showPayments(container) {
-	const answer = await loadPage(container, 'Payments for plans', '', () => callSignedIn('GET', '/me/payments'));
-	if (!answer) return;
-	if (answer.payments.length === 0) container.append(paragraph('There are no payments yet.'));
-	const list = document.createElement('ul');
-	list.className = 'account-apps';
-	for (const { time, recordedBy, tier, paidUntil, amount, note } of answer.payments) {
-		const item = document.createElement('li');
-		const title = document.createElement('strong');
-		title.textContent = [longDate(time.slice(0, 10)), TIER_NAMES[tier], amount].filter(Boolean).join(' - ');
-		item.append(title);
-		if (paidUntil) item.append(paragraph('Paid until ' + longDate(paidUntil)));
-		// Has the number of the payment at PayPal. The notes of administrators are not for the user.
-		if (recordedBy === 'PayPal' && note) item.append(paragraph(note));
-		list.append(item);
-	}
-	container.append(list, button('Back to my account', 'link-btn', () => showAccount(container)));
-}
+});
 
 
 // ---- Being signed in ----
@@ -707,6 +302,7 @@ async function showPayments(container) {
 // chose to stay signed in. The access token works for 48 hours and is only kept here.
 const SIGN_IN = '3astec.signin';
 let access = null;
+let refreshing = null; // the call for a new access token, while it is on its way
 
 function startSignIn(answer, keep) {
 	forgetSignIn();
@@ -739,14 +335,22 @@ async function accessToken() {
 	const { refreshToken } = saved;
 	// Another tab can have signed in as somebody else, so the token must belong to the saved sign-in.
 	if (access && access.refreshToken === refreshToken && access.until > Date.now() + 30000) return access.token;
+	// A page makes several calls at once. They wait for the same new token.
+	refreshing ??= callUsers('POST', '/refresh', { refreshToken }).finally(() => { refreshing = null; });
 	try {
-		keepAccess(await callUsers('POST', '/refresh', { refreshToken }), refreshToken);
+		keepAccess(await refreshing, refreshToken);
 	}
 	catch (error) {
 		if (error.status === 401) forgetSignIn();
 		throw error;
 	}
 	return access.token;
+}
+
+// The username, which the access token has as "sub".
+async function signedInName() {
+	const claims = (await accessToken()).split('.')[1].replaceAll('-', '+').replaceAll('_', '/');
+	return JSON.parse(atob(claims)).sub;
 }
 
 // Calls the service as the user. When the access token is refused, tries once more with a new one.
@@ -770,6 +374,13 @@ async function logOut() {
 		console.error('The service did not end the sign-in:', error);
 	}
 	forgetSignIn();
+	// A manager's token in HOPRMS is the one of this website, which has dots. The staff of a clinic have others.
+	if (localStorage.getItem('hoprms.token')?.includes('.')) {
+		localStorage.removeItem('hoprms.token');
+		localStorage.removeItem('hoprms.user');
+	}
+	// So that the pages of the account and of the applications are closed, see page.js.
+	document.dispatchEvent(new Event('logged-out'));
 }
 
 // Shows the buttons for users who are signed in, or the ones for users who are not.
@@ -778,8 +389,9 @@ function showSignInState() {
 }
 
 document.addEventListener('DOMContentLoaded', showSignInState);
-// Logging in or out in another tab.
+// Logging in or out in another tab, or on another page before the Back button.
 window.addEventListener('storage', showSignInState);
+window.addEventListener('pageshow', showSignInState);
 
 
 // ---- The service ----

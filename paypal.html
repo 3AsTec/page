@@ -2,60 +2,14 @@
 <html lang="en">
 <head>
 	<meta charset="utf-8">
-	<meta name="description" content="Top up your 3A's Tec balance with PayPal">
 	<meta name="robots" content="noindex">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="icon" type="image/x-icon" href="favicon.ico">
-	<title>Top up with PayPal - 3A's Tec</title>
-	<!-- The dates after v= are the same as in index.html. Change them in both pages. -->
-	<link rel="stylesheet" href="webapp_v0.2.2.css?v=2027-01-01c">
-	<link rel="stylesheet" href="sgnup.css?v=2027-01-01c" id="boxStyle">
+	<title>Payment - 3A's Tec</title>
+	<!-- The payment is now a part of account.html. This page stays because PayPal sends the browser here after a payment
+	     (PaymentPage in parameters.txt of usrman), with ?payment=..., and because old links lead here. -->
+	<script>location.replace('account.html' + location.search + '#payment');</script>
 </head>
 <body>
-	<script src="webapp_v0.2.2.js?v=2027-01-01c"></script>
-
-	<header>
-		<div class="container">
-			<div class="header-content">
-				<a class="logo" href="index.html"><img class="logo-small" src="logo-header.png" alt="3AsTec" width="195" height="48"></a>
-				<div class="auth-buttons signed-in-only">
-					<button type="button" class="auth-btn signin-btn" onclick="accountBox()">My Account</button>
-					<button type="button" class="auth-btn login-btn" onclick="logOut().then(showPayPalPage)">Log out</button>
-				</div>
-			</div>
-		</div>
-	</header>
-
-	<main class="paypal">
-		<div class="container">
-			<div class="section-title">
-				<h1>Top up with PayPal</h1>
-				<p>Add money to your balance, and use it for all our solutions and applications.</p>
-			</div>
-
-			<div class="paypal-content">
-				<!-- webapp_v0.2.2.js shows the login here, or the balance and the form for the amount -->
-				<div class="form-container contact-form" id="topUp"><noscript>Please allow JavaScript to use this page.</noscript></div>
-
-				<div class="about-start">
-					<h2>How it works</h2>
-					<ol>
-						<li><strong>Choose the amount</strong> You see your balance before you pay.</li>
-						<li><strong>Pay at PayPal</strong> We send you to PayPal's own page. Your card and bank details stay there, and we never see them.</li>
-						<li><strong>Come back here</strong> Your new balance is ready to use at once.</li>
-					</ol>
-					<p>You pay once. Nothing is charged again by itself.</p>
-				</div>
-			</div>
-		</div>
-	</main>
-
-	<footer>
-		<div class="container">
-			<div class="copyright">
-				<p>&copy; 2025 3A's Tec. All rights reserved. <a href="index.html#contact">Contact us</a></p>
-			</div>
-		</div>
-	</footer>
+	<p><a href="account.html#payment">Go to your balance</a></p>
 </body>
 </html>

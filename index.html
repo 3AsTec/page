@@ -7,15 +7,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<link rel="icon" type="image/x-icon" href="favicon.ico">
     <title>3A's Tec - Data Intelligence Solutions</title>
-	<!-- Change the date after v= here and at the scripts whenever one of these files changes, here and in paypal.html. Otherwise browsers may
-	     use an old copy of it with the new page, and the page looks broken. -->
-	<link rel="stylesheet" href="webapp_v0.2.2.css?v=2027-01-01c">
+	<!-- Change the date after v= here and at the scripts whenever one of these files changes, here and in account.html,
+	     clinic.html, cvod.html and barcode.html. Otherwise browsers may use an
+	     old copy of it with the new page, and the page looks broken. -->
+	<link rel="stylesheet" href="webapp_v0.2.2.css?v=2027-01-02e">
 	<!-- The style of all forms. With this id, webapp_v0.2.2.js does not load it again. -->
-	<link rel="stylesheet" href="sgnup.css?v=2027-01-01c" id="boxStyle">
+	<link rel="stylesheet" href="sgnup.css?v=2027-01-02e" id="boxStyle">
 </head>
 <body>
 
-	<script src="webapp_v0.2.2.js?v=2027-01-01c"></script>
+	<script src="webapp_v0.2.2.js?v=2027-01-02e"></script>
     <header>
         <div class="container">
             <div class="header-content">
@@ -35,7 +36,7 @@
                         <button type="button" class="auth-btn login-btn" onclick="loginBox()">Login</button>
                     </div>
                     <div class="auth-buttons signed-in-only">
-                        <button type="button" class="auth-btn signin-btn" onclick="accountBox()">My Account</button>
+                        <a class="auth-btn signin-btn" href="account.html">My Account</a>
                         <button type="button" class="auth-btn login-btn" onclick="logOut()">Log out</button>
                     </div>
                 </nav>
@@ -43,6 +44,7 @@
         </div>
     </header>
 
+    <main>
 
     <section class="hero" id="home">
         <div class="container hero-content">
@@ -146,53 +148,54 @@
                 <p>Complete systems that run a whole part of your business</p>
             </div>
 
-            <!-- One li for each solution -->
+            <!-- For each solution or application: a li here, whose link opens the dialog with the same name below, and an entry in
+                 "apps" in a script, such as cvod.js. "Coming soon" goes away when the script says that it is ready. -->
             <ul class="offer-list">
-                <li class="offer" id="hoprms">
-                    <div class="offer-icon">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <rect x="3" y="4" width="18" height="17" rx="2" stroke="currentColor" stroke-width="2"/>
-                            <path d="M8 2V6M16 2V6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                            <path d="M12 10V17M8.5 13.5H15.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <div class="offer-content">
+                <li><a class="offer" href="#hoprms">
+                    <span class="offer-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 2V6M16 2V6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 10V17M8.5 13.5H15.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+                    <span class="offer-content">
                         <span class="status">Coming soon</span>
-                        <h3>HOPRMS - Outpatient System</h3>
-                        <p>Runs an outpatient clinic from the booking to the bill. Doctors, assistants, accountants and the manager each have their own application, and all work with the same up-to-date information.</p>
-                        <!-- Shown as soon as HOPRMS_ADDRESS in address.js is filled in -->
-                        <a class="btn btn-primary offer-btn" id="startHoprms" href="hoprms.html" target="_blank" rel="noopener" hidden>Start HOPRMS</a>
-
-                        <h4>Features</h4>
-                        <ul class="offer-features">
-                            <li><strong>Visits and waiting queue</strong> Book visits, check patients in and call the next one. Every screen follows within seconds.</li>
-                            <li><strong>Patient records</strong> Symptoms, diagnosis, procedures, lab, radiology and medications, with the history of earlier visits.</li>
-                            <li><strong>Follow-ups</strong> The doctor asks for a follow-up, and the assistant books it.</li>
-                            <li><strong>Bills and payments</strong> Make and print bills, record payments and see what is still owed.</li>
-                            <li><strong>Packages and price lists</strong> Several services at one price, and separate prices, for example for each insurer.</li>
-                            <li><strong>Performance</strong> Visits, patients and income by day or month, doctor and service.</li>
-                        </ul>
-
-                        <h4>Works on the devices you already have</h4>
-                        <p>HOPRMS runs in the web browser, so there is nothing to install. Sign in on any device with an internet connection, and the screens fit its size.</p>
-                        <ul class="offer-devices">
-                            <li>
-                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" stroke="currentColor" stroke-width="2"/><path d="M11 18H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                                <div><strong>Phone</strong> See today's visits and the queue wherever you are.</div>
-                            </li>
-                            <li>
-                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" stroke="currentColor" stroke-width="2"/><path d="M11 18H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                                <div><strong>Tablet</strong> Open the patient's record and write notes beside the patient.</div>
-                            </li>
-                            <li>
-                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 21H16M12 17V21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                                <div><strong>Computer</strong> Run the front desk, print bills and follow the performance.</div>
-                            </li>
-                        </ul>
-                    </div>
-                </li>
+                        <strong>HOPRMS - Outpatient System</strong>
+                        <span class="offer-text">Runs an outpatient clinic from the booking to the bill, with separate applications for doctors, assistants, accountants and the manager.</span>
+                        <span class="offer-more">See what it does</span>
+                    </span>
+                </a></li>
             </ul>
         </div>
+
+        <dialog class="floating wide details" id="hoprmsDetails" aria-labelledby="hoprmsTitle">
+            <button type="button" class="close-btn" aria-label="Close">&times;</button>
+            <div class="details-content">
+                <span class="status">Coming soon</span>
+                <h2 id="hoprmsTitle" tabindex="-1" autofocus>HOPRMS - Outpatient System</h2>
+                <p>Runs an outpatient clinic from the booking to the bill. Doctors, assistants, accountants and the manager each have their own application, and all work with the same up-to-date information.</p>
+
+                <h3>Features</h3>
+                <ul class="offer-features">
+                    <li><strong>Visits and waiting queue</strong> Book visits, check patients in and call the next one. Every screen follows within seconds.</li>
+                    <li><strong>Patient records</strong> Symptoms, diagnosis, procedures, lab, radiology and medications, with the history of earlier visits.</li>
+                    <li><strong>Follow-ups</strong> The doctor asks for a follow-up, and the assistant books it.</li>
+                    <li><strong>Bills and payments</strong> Make and print bills, record payments and see what is still owed.</li>
+                    <li><strong>Packages and price lists</strong> Several services at one price, and separate prices, for example for each insurer.</li>
+                    <li><strong>Performance</strong> Visits, patients and income by day or month, doctor and service.</li>
+                    <li><strong>Staff and users</strong> The manager decides who may sign in, and what each person may do.</li>
+                    <li><strong>An application for each role</strong> Everybody sees the screens that belong to their work.</li>
+                </ul>
+
+                <h3>Works on the devices you already have</h3>
+                <p>HOPRMS runs in the web browser, so there is nothing to install. Sign in on any device with an internet connection, and the screens fit its size.</p>
+                <ul class="offer-devices">
+                    <li><svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" stroke="currentColor" stroke-width="2"/><path d="M11 18H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><strong>Phone</strong> See today's visits and the queue wherever you are.</div></li>
+                    <li><svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2" stroke="currentColor" stroke-width="2"/><path d="M11 18H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><strong>Tablet</strong> Open the patient's record and write notes beside the patient.</div></li>
+                    <li><svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 21H16M12 17V21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><strong>Computer</strong> Run the front desk, print bills and follow the performance.</div></li>
+                </ul>
+            </div>
+            <div class="details-action">
+                <button type="button" class="btn use-btn" disabled>Use it</button>
+                <p class="when-ready signed-out-only">You will be asked to log in, or to create an account.</p>
+                <p class="when-not-ready">Not online yet. <a href="#contact" data-topic="Requesting a demonstration">Request a demonstration</a></p>
+            </div>
+        </dialog>
     </section>
 
 
@@ -203,51 +206,76 @@
                 <p>Tools that work in your browser, with the camera of your phone, tablet or computer</p>
             </div>
 
-            <!-- One li for each application -->
             <ul class="offer-list">
-                <li class="offer" id="barcode">
-                    <div class="offer-icon">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <path d="M3 5V19M7 5V19M10 5V19M14 5V19M17 5V19M21 5V19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <div class="offer-content">
+                <li><a class="offer" href="#barcode">
+                    <span class="offer-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 5V19M7 5V19M10 5V19M14 5V19M17 5V19M21 5V19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+                    <span class="offer-content">
                         <span class="status">Coming soon</span>
-                        <h3>Barcode Detection</h3>
-                        <p>Finds the codes in a picture and reads what they say.</p>
-                        <ul class="offer-features">
-                            <li><strong>Product barcodes</strong> EAN, UPC, Code 128, Code 39 and more.</li>
-                            <li><strong>QR and other 2D codes</strong> QR Code, Data Matrix, Aztec and PDF417.</li>
-                            <li><strong>Camera or photo</strong> Point the camera at a code, or choose a photo you already have.</li>
-                        </ul>
-                    </div>
-                </li>
-
-                <li class="offer" id="cvod">
-                    <div class="offer-icon">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <path d="M3 8V5C3 3.89543 3.89543 3 5 3H8M16 3H19C20.1046 3 21 3.89543 21 5V8M21 16V19C21 20.1046 20.1046 21 19 21H16M8 21H5C3.89543 21 3 20.1046 3 19V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <circle cx="12" cy="9.5" r="2.5" stroke="currentColor" stroke-width="2"/>
-                            <path d="M7.5 17C7.5 14.7909 9.51472 13.5 12 13.5C14.4853 13.5 16.5 14.7909 16.5 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <div class="offer-content">
+                        <strong>Barcode Detection and Reading</strong>
+                        <span class="offer-text">Finds barcodes, QR codes and other 2D codes in a picture, and reads what they say.</span>
+                        <span class="offer-more">See what it does</span>
+                    </span>
+                </a></li>
+                <li><a class="offer" href="#cvod">
+                    <span class="offer-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 8V5C3 3.89543 3.89543 3 5 3H8M16 3H19C20.1046 3 21 3.89543 21 5V8M21 16V19C21 20.1046 20.1046 21 19 21H16M8 21H5C3.89543 21 3 20.1046 3 19V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" stroke="currentColor" stroke-width="2"/><path d="M7.5 17C7.5 14.7909 9.51472 13.5 12 13.5C14.4853 13.5 16.5 14.7909 16.5 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+                    <span class="offer-content">
                         <span class="status">Coming soon</span>
-                        <h3>CVOD - Object Detection</h3>
-                        <p>Computer vision that finds objects in the camera picture.</p>
-                        <ul class="offer-features">
-                            <li><strong>People and animals</strong> Persons, and animals such as cats, dogs and birds.</li>
-                            <li><strong>Vehicles</strong> Cars, buses, trucks, motorcycles and bicycles.</li>
-                            <li><strong>Everyday objects</strong> Chairs, bottles, bags, phones and many more.</li>
-                        </ul>
-                        <!-- cvod.js shows it as soon as CVOD has an address there, and then removes "Coming soon" -->
-                        <button type="button" class="btn btn-primary offer-btn" id="openCamera" hidden>Open the Camera</button>
-                    </div>
-                </li>
+                        <strong>CVOD - Object Detection</strong>
+                        <span class="offer-text">Finds people, vehicles, animals and everyday objects in the camera picture.</span>
+                        <span class="offer-more">See what it does</span>
+                    </span>
+                </a></li>
             </ul>
         </div>
-    </section>
 
+        <dialog class="floating wide details" id="barcodeDetails" aria-labelledby="barcodeTitle">
+            <button type="button" class="close-btn" aria-label="Close">&times;</button>
+            <div class="details-content">
+                <span class="status">Coming soon</span>
+                <h2 id="barcodeTitle" tabindex="-1" autofocus>Barcode Detection and Reading</h2>
+                <p>Finds the codes in a picture and reads what they say, with the camera of your phone, tablet or computer.</p>
+
+                <h3>Features</h3>
+                <ul class="offer-features">
+                    <li><strong>Product barcodes</strong> EAN-13, EAN-8, UPC-A and UPC-E.</li>
+                    <li><strong>Barcodes for shipping and stock</strong> Code 128, Code 39, Code 93, ITF, Codabar and GS1 DataBar.</li>
+                    <li><strong>QR and other 2D codes</strong> QR Code, Data Matrix, Aztec and PDF417.</li>
+                    <li><strong>Camera or photo</strong> Point the camera at a code, or choose a photo you already have.</li>
+                    <li><strong>Several codes at once</strong> Reads all the codes in the picture, also when they are turned, and draws a frame around each.</li>
+                    <li><strong>A list to work with</strong> Copy what a code says with one click, and open web addresses.</li>
+                </ul>
+            </div>
+            <div class="details-action">
+                <button type="button" class="btn use-btn" disabled>Use it</button>
+                <p class="when-ready signed-out-only">You will be asked to log in, or to create an account.</p>
+                <p class="when-not-ready">Not online yet. <a href="#contact" data-topic="Requesting a demonstration">Request a demonstration</a></p>
+            </div>
+        </dialog>
+
+        <dialog class="floating wide details" id="cvodDetails" aria-labelledby="cvodTitle">
+            <button type="button" class="close-btn" aria-label="Close">&times;</button>
+            <div class="details-content">
+                <span class="status">Coming soon</span>
+                <h2 id="cvodTitle" tabindex="-1" autofocus>CVOD - Object Detection</h2>
+                <p>Computer vision that finds objects in the live picture of your camera, and shows where they are.</p>
+
+                <h3>Features</h3>
+                <ul class="offer-features">
+                    <li><strong>People and animals</strong> Persons, and animals such as cats, dogs and birds.</li>
+                    <li><strong>Vehicles</strong> Cars, buses, trucks, motorcycles and bicycles.</li>
+                    <li><strong>Everyday objects</strong> Chairs, bottles, bags, phones and many more.</li>
+                    <li><strong>Live</strong> Looks at up to 4 pictures a second while the camera is on.</li>
+                    <li><strong>Clear results</strong> A box around each object, with its name and how certain it is.</li>
+                    <li><strong>Nothing to install</strong> Works in the browser of your phone, tablet or computer.</li>
+                </ul>
+            </div>
+            <div class="details-action">
+                <button type="button" class="btn use-btn" disabled>Use it</button>
+                <p class="when-ready signed-out-only">You will be asked to log in, or to create an account.</p>
+                <p class="when-not-ready">Not online yet. <a href="#contact" data-topic="Requesting a demonstration">Request a demonstration</a></p>
+            </div>
+        </dialog>
+    </section>
 
     <section class="about" id="about">
         <div class="container">
@@ -329,6 +357,8 @@
         </div>
     </section>
 
+    </main>
+
 
     <footer>
         <div class="container">
@@ -354,7 +384,7 @@
                 <div class="footer-column">
                     <h3>Applications</h3>
                     <ul>
-                        <li><a href="#barcode">Barcode Detection</a></li>
+                        <li><a href="#barcode">Barcode Detection and Reading</a></li>
                         <li><a href="#cvod">CVOD</a></li>
                     </ul>
                 </div>
@@ -382,26 +412,13 @@
         </div>
     </footer>
 
-    <script>
-
-        const menu = document.querySelector('nav');
-        document.querySelector('.mobile-menu-btn').addEventListener('click', () => menu.classList.toggle('show'));
-        // Choosing something closes the menu.
-        menu.addEventListener('click', event => {
-            if (event.target.closest('a, button')) menu.classList.remove('show');
-        });
-    </script>
-    <!-- Has HOPRMS_ADDRESS. The first page of HOPRMS is hoprms.html. -->
-    <script src="address.js?v=2027-01-02b"></script>
-    <script>
-        // While the address is empty, the page says "Coming soon" and has no button to start HOPRMS.
-        if (HOPRMS_ADDRESS) {
-            const startButton = document.getElementById('startHoprms');
-            startButton.hidden = false;
-            document.querySelector('#hoprms .status').remove();
-        }
-    </script>
-    <script src="contact.js?v=2027-01-01c"></script>
-    <script src="cvod.js?v=2027-01-01d"></script>
-</body>
+    <!-- The solutions and applications. Each has its own page, such as cvod.html. address.js has the address of HOPRMS. -->
+    <script src="address.js?v=2027-01-02e"></script>
+    <script src="clinic.js?v=2027-01-02e"></script>
+    <script src="camera.js?v=2027-01-02e"></script>
+    <script src="barcode.js?v=2027-01-02e"></script>
+    <script src="cvod.js?v=2027-01-02e"></script>
+    <script src="contact.js?v=2027-01-02e"></script>
+    <!-- The pop-ups. It must be the last. -->
+    <script src="home.js?v=2027-01-02e"></script></body>
 </html>

@@ -91,6 +91,7 @@ nav ul li a {
 	transition: color 0.3s;
 }
 
+nav ul li a[aria-current],
 nav ul li a:hover {
 	color: var(--accent);
 }
@@ -102,6 +103,7 @@ nav ul li a:hover {
 
 .auth-btn {
 	padding: 8px 20px;
+	text-decoration: none;
 	border-radius: 20px;
 	font-size: 1rem;
 	font-weight: 500;
@@ -341,18 +343,33 @@ body:not(.signed-in) .signed-in-only {
 
 .offer-list {
 	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
 	gap: 30px;
 }
 
-/* One solution or application over the whole width. */
+/* A solution or application in short. It is a link that opens the pop-up with the details. */
 .offer {
 	display: flex;
-	gap: 30px;
+	gap: 25px;
+	height: 100%;
 	padding: 30px;
 	border-radius: 10px;
 	background-color: white;
+	color: var(--gray);
+	text-decoration: none;
 	box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-	scroll-margin-top: 100px; /* below the header */
+	transition: transform 0.3s, box-shadow 0.3s;
+	scroll-margin: 100px 0 20px; /* below the header */
+}
+
+.offer:hover {
+	transform: translateY(-5px);
+	box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.offer:focus-visible {
+	outline: 3px solid var(--secondary);
+	outline-offset: 2px;
 }
 
 .solutions .offer {
@@ -379,40 +396,110 @@ body:not(.signed-in) .signed-in-only {
 .offer-content {
 	flex: 1;
 	min-width: 0;
+	display: flex;
+	flex-direction: column;
 }
 
-.offer .status {
-	display: inline-block;
-}
-
-.solutions .status {
-	background-color: white;
-}
-
-.offer h3 {
+.offer strong {
 	margin-bottom: 10px;
 	color: var(--primary);
 	font-size: 1.4rem;
+	line-height: 1.3;
 }
 
-.offer h4 {
-	margin: 30px 0 10px;
+.offer-more {
+	margin-top: auto;
+	padding-top: 15px;
+	color: var(--secondary);
+	font-weight: 600;
+}
+
+.offer:hover .offer-more {
+	text-decoration: underline;
+}
+
+.solutions .offer .status {
+	background-color: white;
+}
+
+/* The pop-up with the details, in the box of sgnup.css. Only the text scrolls, so "Use it" can always be seen. */
+.floating.wide {
+	width: min(860px, calc(100% - 32px));
+}
+
+.details[open] {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.details-content {
+	overflow-y: auto;
+	padding: 30px 30px 20px;
+	color: var(--gray);
+}
+
+.details-content .status {
+	display: inline-block;
+}
+
+.details h2 {
+	margin: 0 40px 10px 0;
+	color: var(--primary);
+	font-size: 1.6rem;
+	line-height: 1.3;
+	outline: none;
+}
+
+.details h3 {
+	margin-top: 25px;
 	color: var(--dark);
 	font-size: 1.1rem;
 }
 
-.offer p,
-.offer-features,
-.offer-devices {
+.details-action {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 20px;
+	padding: 16px 30px;
+	border-top: 1px solid var(--silver);
 	color: var(--gray);
 }
 
+.details-action a {
+	color: var(--primary);
+}
+
+.details.ready .when-not-ready,
+.details:not(.ready) .when-ready {
+	display: none;
+}
+
+.use-btn {
+	border: none;
+	background-color: var(--primary);
+	color: white;
+	font-size: 1rem;
+	cursor: pointer;
+}
+
+.use-btn:hover {
+	background-color: var(--primary-dark);
+}
+
+.use-btn:disabled {
+	transform: none;
+	box-shadow: none;
+	background-color: #9aa6bd;
+	cursor: not-allowed;
+}
 .offer-features,
 .offer-devices {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
 	gap: 20px 30px;
-	margin-top: 20px;
+	margin-top: 15px;
 }
 
 .offer-features li {
@@ -438,25 +525,82 @@ body:not(.signed-in) .signed-in-only {
 	color: var(--secondary);
 }
 
-.offer-btn {
-	margin-top: 25px;
+/* The pages of the web apps besides the home page: under the header they have the whole window. */
+[hidden] {
+	display: none !important;
+}
+
+body.in-app {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	min-height: 100dvh;
+}
+
+body.in-app .header-content {
+	padding: 4px 0;
+}
+
+.app-view {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.app-bar {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	padding: 8px 20px;
+	border-bottom: 1px solid var(--silver);
+	background-color: white;
+}
+
+.app-bar h1 {
+	font-size: 1.1rem;
+	line-height: 1.3;
+}
+
+.app-bar a,
+.app-note a,
+.camera-status a {
+	color: var(--primary);
+	font-weight: 600;
+}
+
+.app-bar a {
+	white-space: nowrap;
+}
+
+.app-area {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.app-note {
+	padding: 10px 20px;
+	color: var(--gray);
+	text-align: center;
+}
+
+/* The pages of HOPRMS. */
+.app-frame {
+	flex: 1;
+	width: 100%;
+	min-height: 480px;
 	border: none;
-	font-size: 1rem;
-	cursor: pointer;
+	background-color: #f8fafc;
 }
 
-.offer-btn[hidden] {
-	display: none;
-}
-
-.offer-btn:hover {
-	background-color: var(--primary);
-	color: white;
-}
-
-/* The camera of CVOD, in the box of sgnup.css. cvod.js gives the picture the shape of the camera. */
-.floating.wide {
-	width: min(760px, calc(100% - 32px));
+/* The camera picture of camera.js, which gives it the shape of the camera. */
+.camera {
+	width: 100%;
+	max-width: 860px;
+	margin: 0 auto;
+	padding: 25px 20px 40px;
 }
 
 .camera-picture {
@@ -480,11 +624,24 @@ body:not(.signed-in) .signed-in-only {
 
 .camera-buttons {
 	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
 	gap: 12px;
 	margin-bottom: 16px;
 }
 
-.form-container .camera-buttons button:disabled {
+.camera-buttons .btn {
+	border: none;
+	background-color: var(--primary);
+	color: white;
+	font-size: 1rem;
+	cursor: pointer;
+}
+
+.camera-buttons .btn:disabled {
+	transform: none;
+	box-shadow: none;
+	opacity: 0.5;
 	cursor: not-allowed;
 }
 
@@ -493,6 +650,75 @@ body:not(.signed-in) .signed-in-only {
 	text-align: center;
 }
 
+/* The codes that barcode.js has read. */
+.camera h2 {
+	margin-top: 25px;
+	font-size: 1.2rem;
+}
+
+.codes-empty,
+.camera-speed {
+	color: var(--gray);
+}
+
+.codes {
+	list-style: none;
+}
+
+.codes li {
+	display: flex;
+	align-items: center;
+	gap: 15px;
+	margin-top: 10px;
+	padding: 10px 15px;
+	border-radius: 8px;
+	background-color: white;
+}
+
+.code-format {
+	flex: none;
+	color: var(--secondary);
+	font-size: 0.85rem;
+	font-weight: 600;
+}
+
+.code-text {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.code-copy {
+	flex: none;
+	padding: 5px 14px;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+	background-color: white;
+	color: var(--primary);
+	font-size: 0.9rem;
+	cursor: pointer;
+}
+
+.camera-speed {
+	margin-top: 25px;
+}
+
+.camera-speed summary {
+	cursor: pointer;
+}
+
+.camera-speed label {
+	display: inline-block;
+	margin: 10px 20px 0 0;
+}
+
+.camera-speed input {
+	width: 70px;
+	padding: 6px 8px;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+	font-size: 1rem;
+}
 /* Magazine Section */
 .magazine-section {
 	background-color: white;
@@ -628,63 +854,171 @@ body:not(.signed-in) .signed-in-only {
 	left: -9999px;
 }
 
-/* paypal.html: the balance and the form, and beside it how it works. The form is in sgnup.css. */
-.paypal {
-	padding: 60px 0 80px;
-	background-color: var(--light);
+/* account.html: the tabs, and below them the sections of account.js. */
+.login-card {
+	width: calc(100% - 30px);
+	margin: 40px auto;
+	max-width: 420px;
 }
 
-.paypal h1 {
-	margin-bottom: 15px;
-	font-size: 2rem;
+.tabs {
+	display: flex;
+	overflow-x: auto;
+	scrollbar-width: none;
+	gap: 5px;
+	padding: 0 20px;
+	border-bottom: 1px solid var(--silver);
+	background-color: white;
+	/* The nav of the header is not meant here. */
+	position: static;
+	flex-direction: row;
+	width: auto;
+	box-shadow: none;
 }
 
-.paypal-content {
+.tabs a {
+	padding: 12px 15px;
+	border-bottom: 3px solid transparent;
+	color: var(--gray);
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.tabs a:hover,
+.tabs a[aria-current] {
+	border-bottom-color: var(--secondary);
+	color: var(--primary);
+}
+
+.account-view {
+	width: 100%;
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 30px 20px 60px;
+}
+
+.account-view > h2 {
+	font-size: 1.6rem;
+}
+
+.account-view > .form-text {
+	margin: 10px 0 0;
+	text-align: left;
+}
+
+.account-view > h3 {
+	margin: 35px 0 15px;
+	font-size: 1.2rem;
+}
+
+.account-view > h3 + p {
+	color: var(--gray);
+}
+
+.status-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+	gap: 20px;
+	margin-top: 20px;
+}
+
+.status-cards .plan {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	margin: 0;
+	padding: 20px;
+	border-color: transparent;
+	border-top-color: var(--secondary);
+	background-color: white;
+	box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.status-cards .plan p {
+	margin-bottom: 8px;
+	color: var(--gray);
+}
+
+.status-cards .plan .status-value {
+	color: var(--dark);
+	font-size: 1.5rem;
+	font-weight: 600;
+}
+
+.status-cards .plan .status-value.good {
+	color: #047857;
+}
+
+.status-cards .plan .status-value.waiting {
+	color: #b45309;
+}
+
+/* At the bottom, so that the buttons of a row are in one line. */
+.status-cards .plan .btn,
+.status-cards .plan .link-btn {
+	margin-top: auto;
+}
+
+.status-cards .plan .link-btn {
+	margin-left: 0;
+	padding: 10px 0 0;
+}
+
+.account-view .btn {
+	border: none;
+	background-color: var(--primary);
+	color: white;
+	font-size: 1rem;
+	cursor: pointer;
+}
+
+.status-cards .plan .btn {
+	padding: 8px 24px;
+}
+
+.user-btn {
+	border: none;
+	background: none;
+	color: var(--primary);
+	font-size: 1rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.account-view .link-btn + h3 {
+	margin-top: 24px;
+}
+
+.payment-content {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
-	gap: 40px;
+	gap: 30px;
 	align-items: start;
 }
 
-.paypal .contact-form {
+.payment-content .contact-form {
 	width: 100%;
+	max-width: none;
 }
 
-.paypal .about-start h2 {
+/* The statement. */
+.payment-content > :last-child {
+	grid-column: 1 / -1;
+}
+
+.account-view form > h3 {
+	margin-bottom: 12px;
+}
+
+.about-start h2 {
 	margin-bottom: 20px;
 	font-size: 1.4rem;
 }
 
-.paypal .about-start strong {
+.about-start strong {
 	display: block;
 }
-
-.copyright a {
-	color: var(--silver);
-}
-
-/* paypal.html has no menu, so its buttons stay beside the logo on a phone too. */
-@media (max-width: 520px) {
-	.header-content > .auth-buttons {
-		gap: 8px;
-	}
-
-	.header-content > .auth-buttons .auth-btn {
-		padding: 5px 12px;
-		font-size: 0.9rem;
-		white-space: nowrap;
-	}
-
-	.logo-small {
-		width: 130px;
-		height: auto;
-	}
-
-	.paypal .contact-form {
-		padding: 30px 20px;
-	}
-}
-
 /* CTA Section */
 .cta {
 	padding: 80px 0;
@@ -796,7 +1130,7 @@ footer {
 	nav {
 		display: none;
 		position: absolute;
-		top: 80px;
+		top: 100%;
 		left: 0;
 		width: 100%;
 		background-color: var(--navy);
@@ -819,11 +1153,6 @@ footer {
 		margin: 10px 0;
 	}
 
-	.offer {
-		flex-direction: column;
-		gap: 20px;
-	}
-
 	.hero-content {
 		flex-direction: column-reverse;
 		text-align: center;
@@ -841,5 +1170,42 @@ footer {
 	.cta-buttons {
 		flex-direction: column;
 		align-items: center;
+	}
+}
+
+@media (max-width: 520px) {
+	.offer {
+		flex-direction: column;
+		gap: 20px;
+	}
+
+	.details-content {
+		padding: 30px 20px 20px;
+	}
+
+	.details-action {
+		padding: 14px 20px;
+	}
+
+	.details-action .use-btn {
+		width: 100%;
+	}
+
+	.account-view .contact-form,
+	.login-card {
+		padding: 30px 20px;
+	}
+
+	.account-view {
+		padding: 20px 15px 40px;
+	}
+
+	.tabs {
+		padding: 0 5px;
+	}
+
+	.tabs a {
+		padding: 12px 10px;
+		font-size: 0.95rem;
 	}
 }
