@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Bill</title>
+  <link rel="stylesheet" href="bill-print.css">
+  <script src="address.js"></script>
+  <script src="online.js"></script>
+  <script src="user-bar.js"></script>
+</head>
+<body>
+
+  <div class="screen-only">
+    <a href="acc.html">← Back to billing</a>
+    <button type="button" id="print" disabled>Print</button>
+    <p id="message" role="status">Loading…</p>
+  </div>
+
+  <div id="bill" hidden>
+  <header>
+    <h1 id="clinicName"></h1>
+    <p id="clinicAddress"></p>
+    <p id="clinicContact"></p>
+    <hr>
+    <h2>Patient Medical Bill</h2>
+  </header>
+
+  <main>
+    <section>
+      <h3>Invoice &amp; Patient Details</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th align="left">Invoice Number</th>
+            <td id="number"></td>
+            <th align="left">Visit ID</th>
+            <td id="visitId"></td>
+          </tr>
+          <tr>
+            <th align="left">Patient Name</th>
+            <td id="patient" dir="auto"></td>
+            <th align="left">Visit Date &amp; Time</th>
+            <td id="when"></td>
+          </tr>
+          <tr>
+            <th align="left">Attending Doctor</th>
+            <td id="doctor" dir="auto"></td>
+            <th align="left">Payment Status</th>
+            <td><strong id="status"></strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <br>
+
+    <section>
+      <h3>Itemized Procedures &amp; Charges</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Procedure / Service Description</th>
+            <th>Qty</th>
+            <th>Unit Price (JOD)</th>
+            <th>Total (JOD)</th>
+          </tr>
+        </thead>
+        <tbody id="items"></tbody>
+        <tfoot id="totals"></tfoot>
+      </table>
+    </section>
+
+    <br>
+
+    <section>
+      <h3>Notes &amp; Payment Instructions</h3>
+      <ul>
+        <li>Please present this invoice at the clinic reception desk to complete your payment.</li>
+        <li>Accepted payment methods: Cash (JOD), CliQ, or Visa/Mastercard.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <hr>
+    <p id="thanks"></p>
+  </footer>
+  </div>
+
+  <script src="bill.js"></script>
+</body>
+</html>

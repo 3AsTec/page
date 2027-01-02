@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HOPRMS — Outpatient System</title>
+  <script src="address.js"></script>
+  <script src="online.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f8fafc; color: #0f172a; padding: 3rem 1rem; }
+    main { max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+    p.lead { color: #64748b; margin-bottom: 1.75rem; }
+    ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    li a { display: flex; flex-direction: column; gap: 0.75rem; height: 100%; background: #fff; border: 1px solid #e2e8f0;
+        border-radius: 12px; padding: 1.5rem; color: #0f172a; text-decoration: none; }
+    li a:hover, li a:focus-visible { border-color: #0f766e; background: #f0fdfa; outline: none; }
+    .icon { width: 48px; height: 48px; border-radius: 10px; background: #f0fdfa; color: #0f766e; border: 1px solid #ccfbf1;
+            display: grid; place-items: center; }
+    .icon svg { width: 26px; height: 26px; }
+    h2 { font-size: 1.1rem; color: #0f766e; }
+    small { color: #64748b; font-size: 0.875rem; line-height: 1.4; }
+    .who { color: #64748b; font-size: 0.9rem; margin-top: 1.75rem; }
+    .who a { color: #0f766e; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>HOPRMS — Outpatient System</h1>
+    <p class="lead" id="lead" role="status">Loading…</p>
+    <ul>
+      <li data-role="doctor" hidden>
+        <a href="staff.html?app=doctors">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a6 6 0 0 0 12 0V3"/><path d="M12 15v2a4 4 0 0 0 8 0v-3"/><circle cx="20" cy="12" r="2"/></svg>
+          </span>
+          <h2>Doctors' Application</h2>
+          <small>Your schedule and queue, clinical notes, calling patients in and requesting follow-ups.</small>
+        </a>
+      </li>
+      <li data-role="assistant" hidden>
+        <a href="staff.html?app=assistants">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M12 14v4M10 16h4"/></svg>
+          </span>
+          <h2>Assistants' Application</h2>
+          <small>Check patients in, manage the queue, book visits and follow-ups, register patients.</small>
+        </a>
+      </li>
+      <li data-role="accountant" hidden>
+        <a href="staff.html?app=accounts">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>
+          </span>
+          <h2>Accountants' Application</h2>
+          <small>Completed visits, billing and invoices.</small>
+        </a>
+      </li>
+      <li data-role="manager" hidden>
+        <a href="manager.html">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V7M18 17v-8"/></svg>
+          </span>
+          <h2>Account Manager's Application</h2>
+          <small>Performance of the clinic, packages, price lists and who may use HOPRMS.</small>
+        </a>
+      </li>
+    </ul>
+    <p class="who" id="who" hidden><span dir="auto"></span> • <a href="hoprms.html">Sign out</a></p>
+  </main>
+
+<script>
+// Shows the applications for the roles that the account manager gave to this account.
+(async function () {
+  const lead = document.getElementById("lead"), who = document.getElementById("who");
+  who.querySelector("a").addEventListener("click", event => { event.preventDefault(); window.signOut(); });
+  try {
+    const response = await fetch("api/me");
+    const me = await response.json().catch(() => ({}));
+    who.hidden = false;
+    if (!response.ok) throw new Error(me.error || "The server answered " + response.status);
+    who.firstElementChild.textContent = me.name;
+    for (const tile of document.querySelectorAll("[data-role]")) tile.hidden = !me.roles.includes(tile.dataset.role);
+    // The other applications ask for the name on the next page.
+    document.querySelector("[data-role=manager] a").addEventListener("click", () =>
+      localStorage.setItem("hoprms.user", JSON.stringify({ app: "manager", name: me.name })));
+    lead.textContent = "Choose your application.";
+  } catch (e) {
+    lead.textContent = e.message === "Failed to fetch" ? "The server is not reachable." : e.message;
+  }
+})();
+</script>
+</body>
+</html>

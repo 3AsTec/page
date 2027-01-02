@@ -160,8 +160,8 @@
                         <span class="status">Coming soon</span>
                         <h3>HOPRMS - Outpatient System</h3>
                         <p>Runs an outpatient clinic from the booking to the bill. Doctors, assistants, accountants and the manager each have their own application, and all work with the same up-to-date information.</p>
-                        <!-- Shown as soon as HOPRMS_ADDRESS in hoprms/address.js is filled in -->
-                        <a class="btn btn-primary offer-btn" id="startHoprms" href="hoprms/" target="_blank" rel="noopener" hidden>Start HOPRMS</a>
+                        <!-- Shown as soon as HOPRMS_ADDRESS in address.js is filled in -->
+                        <a class="btn btn-primary offer-btn" id="startHoprms" href="hoprms.html" target="_blank" rel="noopener" hidden>Start HOPRMS</a>
 
                         <h4>Features</h4>
                         <ul class="offer-features">
@@ -391,8 +391,8 @@
             if (event.target.closest('a, button')) menu.classList.remove('show');
         });
     </script>
-    <!-- Has HOPRMS_ADDRESS. The pages of HOPRMS are in hoprms/. -->
-    <script src="hoprms/address.js?v=2027-01-02a"></script>
+    <!-- Has HOPRMS_ADDRESS. The first page of HOPRMS is hoprms.html. -->
+    <script src="address.js?v=2027-01-02b"></script>
     <script>
         // While the address is empty, the page says "Coming soon" and has no button to start HOPRMS.
         if (HOPRMS_ADDRESS) {

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Completed Visits &amp; Billing</title>
+  <link rel="stylesheet" href="acc.css">
+  <script src="address.js"></script>
+  <script src="online.js"></script>
+  <script src="user-bar.js"></script>
+</head>
+<body>
+
+  <header>
+    <h1>Completed Visits &amp; Billing</h1>
+    <p>Outpatient Clinic • Procedures Done &amp; Patient Payments</p>
+  </header>
+
+  <p class="error-banner" id="error" role="alert" hidden></p>
+
+  <main>
+    <section>
+      <h2>Summary</h2>
+      <ul>
+        <li><strong>Completed Visits</strong><span id="sumVisits">–</span></li>
+        <li><strong>Not Billed Yet</strong><span id="sumUnbilled">–</span></li>
+        <li><strong>Total Billed</strong><span id="sumBilled">–</span></li>
+        <li><strong>Pending Payments</strong><span id="sumPending">–</span></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Completed Visits</h2>
+      <div class="interactive-toolbar">
+        <label>From <input type="date" id="from"></label>
+        <label>To <input type="date" id="to"></label>
+        <button type="button" class="btn" id="allDates">All dates</button>
+        <select id="doctor" aria-label="Doctor"><option value="">All doctors</option></select>
+        <select id="status" aria-label="Payment status">
+          <option value="">All payment statuses</option>
+          <option value="none">Not billed</option>
+          <option value="unpaid">Unpaid</option>
+          <option value="partial">Partly paid</option>
+          <option value="paid">Paid</option>
+        </select>
+        <button type="button" class="btn" id="priceListButton">Price list…</button>
+        <input type="search" id="search" placeholder="Search patient name, visit ID, or procedure..." aria-label="Search">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Visit ID</th>
+              <th>Date &amp; Time</th>
+              <th>Patient Name</th>
+              <th>Procedures Done</th>
+              <th>Total Amount to Pay</th>
+              <th>Payment Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Make or change the bill of a visit -->
+  <dialog id="billDialog" aria-labelledby="billTitle">
+    <form id="billForm" novalidate>
+      <h3 id="billTitle"></h3>
+      <p class="muted" id="billSubtitle"></p>
+      <div class="done" id="billDone"></div>
+      <label class="amount-row" id="billListRow">Price list <select id="billList"></select></label>
+      <div id="billLines"></div>
+      <div class="add-line">
+        <select id="addService" aria-label="Service to add"></select>
+        <button type="button" class="btn" id="addLine">Add</button>
+      </div>
+      <label class="amount-row">Paid by insurance (JOD)
+        <input id="insurance" inputmode="decimal" autocomplete="off"></label>
+      <p class="amount-row total"><span>Patient pays</span><span id="billTotal"></span></p>
+      <p class="error-banner" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save Bill</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Take a payment, and see or void earlier ones -->
+  <dialog id="payDialog" aria-labelledby="payTitle">
+    <form id="payForm" novalidate>
+      <h3 id="payTitle"></h3>
+      <p class="muted" id="paySubtitle"></p>
+      <ul class="payments" id="payments"></ul>
+      <div id="payFields">
+        <label class="amount-row">Amount (JOD) <input id="payAmount" inputmode="decimal" autocomplete="off"></label>
+        <label class="amount-row">Method
+          <select id="payMethod">
+            <option value="cash">Cash</option>
+            <option value="cliq">CliQ</option>
+            <option value="card">Card</option>
+          </select></label>
+        <label class="amount-row">Reference (optional) <input id="payReference" maxlength="100" autocomplete="off"></label>
+      </div>
+      <p class="error-banner" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Close</button>
+        <button type="submit" class="btn primary" id="paySave">Record Payment</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Price list -->
+  <dialog id="priceDialog" aria-labelledby="priceTitle">
+    <form id="priceForm" method="dialog">
+      <h3 id="priceTitle">Price List</h3>
+      <p class="muted">The account manager sets the prices and packages.</p>
+      <label class="amount-row" id="shownListRow">Price list <select id="shownList"></select></label>
+      <div id="priceRows"></div>
+      <div class="dialog-actions"><button type="button" class="btn" data-close>Close</button></div>
+    </form>
+  </dialog>
+
+  <script src="acc.js"></script>
+</body>
+</html>

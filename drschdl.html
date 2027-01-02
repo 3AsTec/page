@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booked Visits</title>
+  <script src="address.js"></script>
+  <script src="online.js"></script>
+  <script src="user-bar.js"></script>
+  <script src="followup.js"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #f0fdfa;
+      --primary-hover: #115e59;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --confirmed-bg: #dcfce7;
+      --confirmed-text: #166534;
+      --pending-bg: #fef9c3;
+      --pending-text: #854d0e;
+      --completed-bg: #f1f5f9;
+      --completed-text: #475569;
+    }
+
+    * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: #f8fafc;
+  color: #0f172a;
+  padding: 2rem 1rem;
+}
+
+.dashboard-header-wrapper {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* Header */
+.clinic-header {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.5rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.doctor-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: #f0fdfa;
+  color: #0f766e;
+  border: 1px solid #ccfbf1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.doctor-info h1 {
+  font-size: 1.4rem;
+}
+
+.doctor-info p {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.datetime-box {
+  text-align: right;
+}
+
+#liveDate {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+#liveTime {
+  color: #0f766e;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+/* Counters */
+.counters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.counter-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.25rem;
+  cursor: pointer;
+}
+
+.counter-card.active {
+  border: 2px solid #0f766e;
+  background: #f0fdfa;
+}
+
+.counter-card span {
+  display: block;
+  font-size: 0.85rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.counter-card strong {
+  display: block;
+  font-size: 1.75rem;
+  color: #0f766e;
+  margin-top: 0.25rem;
+}
+
+/* Search Bar */
+.search-toolbar {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+#searchInput {
+  flex: 1;
+  min-width: 240px;
+  padding: 0.6rem 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.tab {
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: #0f766e;
+  color: #ffffff;
+  border-color: #0f766e;
+}
+.table-container {
+  max-width: 1000px;
+  margin: 1.25rem auto 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+th {
+  background: #f8fafc;
+  padding: 0.85rem 1.25rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+td {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tr:hover {
+  background: #f8fafc;
+}
+
+.patient-name {
+  display: block;
+  font-weight: 600;
+  color: #0f172a;
+  text-decoration: none;
+}
+
+a.patient-name:hover {
+  color: #0f766e;
+  text-decoration: underline;
+}
+
+.patient-meta {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+/* Status Badges */
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.badge.in-clinic {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge.upcoming {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.badge.completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge.checked-in {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.badge.no-show {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.badge.cancelled {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.status-note {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+tr.cancelled td,
+tr.no-show td {
+  color: #94a3b8;
+}
+
+.update-cell {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.btn-small {
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #0f766e;
+  background: #ffffff;
+  color: #0f766e;
+  white-space: nowrap;
+}
+
+.btn-small:hover:not(:disabled) {
+  background: #f0fdfa;
+}
+
+.btn-small.solid {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.btn-small.solid:hover:not(:disabled) {
+  background: #115e59;
+}
+
+.btn-small:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Waiting queue (today only) */
+.queue-panel {
+  max-width: 1000px;
+  margin: 1.25rem auto 0;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.queue-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.queue-head h2 {
+  font-size: 1.1rem;
+}
+
+.queue-head p {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.now-serving {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.now-serving .label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #92400e;
+}
+
+.queue-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.queue-item {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+}
+
+.queue-item:first-child {
+  border-color: #c4b5fd;
+  background: #faf5ff;
+}
+
+.queue-pos {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #64748b;
+  width: 1.5rem;
+  text-align: center;
+}
+
+.ticket {
+  display: inline-block;
+  min-width: 2.6rem;
+  text-align: center;
+  padding: 0.3rem 0.5rem;
+  border-radius: 8px;
+  background: #ede9fe;
+  color: #5b21b6;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.queue-who strong {
+  display: block;
+  text-align: left; /* dir="auto" would push Arabic names to the far edge */
+}
+
+.queue-actions {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.queue-empty {
+  color: #64748b;
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 1rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+}
+
+@media (max-width: 640px) {
+  .queue-item { grid-template-columns: auto 1fr; }
+  .queue-pos { display: none; }
+  .queue-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+/* "Call this patient in" alerts for the assistant (fixed, so they show wherever the page is scrolled) */
+.call-alerts {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 2rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  z-index: 50;
+}
+
+.call-alert {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #0f766e;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.3);
+  animation: call-pulse 1.2s ease-in-out 3;
+}
+
+@keyframes call-pulse {
+  0%, 100% { box-shadow: 0 12px 30px rgba(15, 23, 42, 0.3), 0 0 0 0 rgba(20, 184, 166, 0.7); }
+  50%      { box-shadow: 0 12px 30px rgba(15, 23, 42, 0.3), 0 0 0 10px rgba(20, 184, 166, 0); }
+}
+
+.call-alert .ticket {
+  background: #ffffff;
+  color: #0f766e;
+  font-size: 1.2rem;
+}
+
+.call-alert .text {
+  flex: 1;
+}
+
+.call-alert .text strong {
+  display: block;
+  font-size: 1.1rem;
+}
+
+.call-alert .text span {
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.call-alert button {
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: #0f766e;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Follow-up requests */
+.follow-up-item {
+  grid-template-columns: 1fr auto;
+}
+
+.follow-up-item:first-child {
+  border-color: #e2e8f0;
+  background: #ffffff;
+}
+
+.follow-up-item.due {
+  border-color: #fcd34d;
+  background: #fffbeb;
+}
+
+.follow-up-when {
+  display: inline-block;
+  margin-top: 0.2rem;
+  font-weight: 600;
+  color: #0f766e;
+  font-size: 0.88rem;
+}
+
+.follow-up-note {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  color: #334155;
+}
+
+.follow-up-item a[href^="tel:"] {
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.follow-up-label {
+  font-size: 0.78rem;
+  color: #64748b;
+  max-width: 180px;
+}
+
+.booking-hint {
+  font-size: 0.85rem;
+  background: #f0fdfa;
+  border: 1px solid #ccfbf1;
+  color: #115e59;
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+}
+
+/* Walk-in check box in the booking dialog */
+.booking label.check-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  color: #0f172a;
+  background: #f5f3ff;
+  border: 1px solid #ddd6fe;
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  cursor: pointer;
+}
+
+.status-select {
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  font-size: 0.85rem;
+  background: #ffffff;
+  color: #0f172a;
+  cursor: pointer;
+}
+.schedule-toolbar {
+  max-width: 1000px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.toolbar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 180px;
+}
+
+.toolbar-field.search-field {
+  flex: 1;
+  min-width: 240px;
+}
+
+.toolbar-field label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.toolbar-field input,
+.toolbar-field select {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.toolbar-field input:focus,
+.toolbar-field select:focus {
+  border-color: #0f766e;
+}
+
+.status-bar {
+  max-width: 1000px;
+  margin: 0.75rem auto 0;
+  font-size: 0.8rem;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.live-dot.on {
+  background: #16a34a;
+}
+
+.error-banner {
+  max-width: 1000px;
+  margin: 0.75rem auto 0;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 0.9rem;
+}
+
+.empty-row td {
+  text-align: center;
+  color: #64748b;
+  padding: 2rem;
+}
+
+/* Make the hidden attribute win over display: flex/grid set by classes. */
+[hidden] {
+  display: none !important;
+}
+
+/* Buttons */
+.btn-primary,
+.btn-secondary {
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #0f766e;
+}
+
+.btn-primary {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: #115e59;
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.btn-secondary {
+  background: #ffffff;
+  color: #0f766e;
+}
+
+/* Booking dialog */
+dialog.booking {
+  margin: auto; /* centre it; the page's "* { margin: 0 }" reset would pin it top-left */
+  border: none;
+  border-radius: 12px;
+  padding: 0;
+  width: min(480px, 92vw);
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+dialog.booking::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.booking form {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.booking h3 {
+  font-size: 1.15rem;
+  color: #0f172a;
+}
+
+.booking .subtitle {
+  font-size: 0.85rem;
+  color: #64748b;
+  margin-top: -0.6rem;
+}
+
+.booking .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.booking .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.booking label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.booking input,
+.booking select {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.booking input:focus,
+.booking select:focus {
+  outline: none;
+  border-color: #0f766e;
+}
+
+.booking fieldset {
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.booking legend {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #0f766e;
+  padding: 0 0.3rem;
+}
+
+.booking .form-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.booking .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+tr.just-added td {
+  background: #f0fdfa;
+}
+
+  </style>
+</head>
+<body>
+
+<!-- Assistants: "call this patient in" messages when the doctor presses Call in -->
+<div class="call-alerts" id="callAlerts" role="alert" aria-live="assertive"></div>
+
+<div class="dashboard-header-wrapper">
+  <!-- Clinic Header -->
+  <header class="clinic-header">
+    <div class="doctor-info">
+      <div class="avatar" id="doctorInitials">–</div>
+      <div>
+        <h1 id="doctorName">Loading…</h1>
+        <p id="doctorSubtitle">Outpatient Clinic • Booked Visits</p>
+      </div>
+    </div>
+    <div class="datetime-box">
+      <div id="liveDate"></div>
+      <div id="liveTime"></div>
+    </div>
+  </header>
+
+  <!-- Visit Counters (click to filter) -->
+  <section class="counters-grid">
+    <div class="counter-card active" data-status="all">
+      <span>Booked Visits</span>
+      <strong id="count-all">0</strong>
+    </div>
+    <div class="counter-card" data-status="upcoming">
+      <span>Upcoming</span>
+      <strong id="count-upcoming">0</strong>
+    </div>
+    <div class="counter-card" data-status="checked_in">
+      <span>Waiting</span>
+      <strong id="count-checked_in">0</strong>
+    </div>
+    <div class="counter-card" data-status="in_clinic">
+      <span>In Clinic</span>
+      <strong id="count-in_clinic">0</strong>
+    </div>
+    <div class="counter-card" data-status="completed">
+      <span>Completed</span>
+      <strong id="count-completed">0</strong>
+    </div>
+  </section>
+</div>
+
+<div class="schedule-toolbar">
+  <div class="toolbar-field">
+    <label for="scheduleDay">Schedule Day</label>
+    <input type="date" id="scheduleDay">
+  </div>
+
+  <div class="toolbar-field">
+    <label for="visitStatus">Visit Status</label>
+    <select id="visitStatus">
+      <option value="all">All Statuses</option>
+      <option value="upcoming">Upcoming</option>
+      <option value="checked_in">Waiting (checked in)</option>
+      <option value="in_clinic">In Clinic</option>
+      <option value="completed">Completed</option>
+      <option value="no_show">No-show</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+  </div>
+
+  <div class="toolbar-field search-field">
+    <label for="searchPatient">Search Patient</label>
+    <input type="text" id="searchPatient" placeholder="Name, ID, or reason...">
+  </div>
+
+  <button type="button" class="btn-primary" id="bookButton">+ Book Visit</button>
+</div>
+
+<div class="error-banner" id="errorBanner" hidden></div>
+
+<!-- Today's waiting queue: patients who checked in, in the order the doctor will see them -->
+<section class="queue-panel" id="queuePanel" hidden>
+  <div class="queue-head">
+    <div>
+      <h2>Waiting Queue</h2>
+      <p id="queueSummary"></p>
+    </div>
+    <button type="button" class="btn-primary" id="callNextButton">Call Next Patient</button>
+  </div>
+  <div class="now-serving" id="nowServing" hidden></div>
+  <ol class="queue-list" id="queueList"></ol>
+</section>
+
+<!-- Assistants: follow-ups the doctor asked for, to agree with the patient and book -->
+<section class="queue-panel" id="followUpPanel" hidden>
+  <div class="queue-head">
+    <div>
+      <h2>Follow-up Requests</h2>
+      <p id="followUpSummary"></p>
+    </div>
+  </div>
+  <ul class="queue-list" id="followUpList"></ul>
+</section>
+
+<div class="table-container">
+  <table>
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Patient</th>
+        <th>Visit Reason</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="visitsTableBody"></tbody>
+  </table>
+</div>
+
+<div class="status-bar">
+  <span class="live-dot" id="liveDot"></span>
+  <span id="liveText">Connecting to live updates…</span>
+</div>
+
+<!-- Booking dialog: saves through POST /api/patients (new patient) and POST /api/visits -->
+<dialog class="booking" id="bookingDialog">
+  <form id="bookingForm" method="dialog" novalidate>
+    <h3 id="bookingTitle">Book a Visit</h3>
+    <p class="subtitle" id="bookingSubtitle"></p>
+    <p class="booking-hint" id="bookingHint" hidden></p>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="bookDate">Date</label>
+        <input type="date" id="bookDate" required>
+      </div>
+      <div class="field">
+        <label for="bookTime">Time</label>
+        <input type="time" id="bookTime" step="300" required>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="bookPatient">Patient</label>
+      <select id="bookPatient" required></select>
+    </div>
+
+    <fieldset id="newPatientFields" hidden>
+      <legend>New patient</legend>
+      <div class="form-row">
+        <div class="field">
+          <label for="npFirst">First name</label>
+          <input type="text" id="npFirst" maxlength="100" dir="auto">
+        </div>
+        <div class="field">
+          <label for="npLast">Last name</label>
+          <input type="text" id="npLast" maxlength="100" dir="auto">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="npDob">Date of birth</label>
+          <input type="date" id="npDob">
+        </div>
+        <div class="field">
+          <label for="npGender">Gender</label>
+          <select id="npGender">
+            <option value="">—</option>
+            <option value="F">Female</option>
+            <option value="M">Male</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="npNationalId">National ID</label>
+          <input type="text" id="npNationalId" maxlength="30" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="npPhone">Phone</label>
+          <input type="tel" id="npPhone" maxlength="30">
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="bookReason">Visit reason</label>
+      <input type="text" id="bookReason" maxlength="255" list="reasonOptions" placeholder="e.g. General Consultation">
+      <datalist id="reasonOptions">
+        <option value="General Consultation">
+        <option value="Follow-up Visit">
+        <option value="Lab Review">
+        <option value="Routine Checkup">
+      </datalist>
+    </div>
+
+    <label class="check-field" id="walkInField" hidden>
+      <input type="checkbox" id="bookCheckIn">
+      Patient is here now (walk-in): check in and add to the queue
+    </label>
+
+    <div class="form-error" id="bookingError" hidden></div>
+
+    <div class="actions">
+      <button type="button" class="btn-secondary" id="bookCancel">Cancel</button>
+      <button type="submit" class="btn-primary" id="bookSave">Save Booking</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// ---------------------------------------------------------------------------
+// Doctor's daily schedule. Data comes from the Java API; the page only renders.
+//   GET   /api/doctors/{id}
+//   GET   /api/doctors/{id}/visits?date=YYYY-MM-DD
+//   PATCH /api/visits/{id}  {status}         check in, call in, complete, no-show, cancel
+//   POST  /api/visits                        book ({checkIn: true} for walk-ins)
+//   PUT   /api/doctors/{id}/queue            reorder today's waiting queue
+//   POST  /api/doctors/{id}/queue/next       call the next waiting patient in
+//   /api/events  (Server-Sent Events) -> "visit-updated" when anyone changes a visit
+// The queue is worked out from the day's visits (status checked_in, sorted by queueRank),
+// so live updates keep the table and the queue in step.
+// ---------------------------------------------------------------------------
+
+const STATUS_LABELS = {
+  upcoming: "Upcoming",
+  checked_in: "Waiting",
+  in_clinic: "In Clinic",
+  completed: "Completed",
+  no_show: "No-show",
+  cancelled: "Cancelled"
+};
+
+// Who is using the page (picked on the start page; see user-bar.js). Without a choice, go pick one.
+if (!window.HOPRMS.requireUser()) throw new Error("No user chosen");
+const ROLE = window.HOPRMS.role;
+const isDoctor = ROLE === "doctor";       // sees the schedule; calls patients in, completes visits, asks for follow-ups
+const isAssistant = ROLE === "assistant"; // books, checks in, manages the queue and follow-up requests
+                                          // anyone else (accountants) only looks
+
+// Doctors always see their own schedule. Others pick the doctor in the URL (drschdl.html?doctor=1);
+// an assistant without one gets the doctor they work with.
+const doctorParam = Number(new URLSearchParams(location.search).get("doctor"));
+const doctorId = isDoctor ? window.HOPRMS.user.id : (doctorParam || window.HOPRMS.user.doctorId || 1);
+if (isDoctor && doctorParam && doctorParam !== doctorId) {
+  const url = new URL(location.href);
+  url.searchParams.set("doctor", doctorId);
+  history.replaceState(null, "", url);
+}
+
+// Optional ?date=YYYY-MM-DD (used by "Back to schedule" on the patient page).
+const dateParam = new URLSearchParams(location.search).get("date");
+
+const state = {
+  date: /^\d{4}-\d{2}-\d{2}$/.test(dateParam || "") ? dateParam : localDateString(new Date()),
+  visits: [],          // visits of the selected day, from the server
+  status: "all",       // status filter
+  query: "",           // search text
+  followUps: []        // this doctor's follow-up requests (all statuses)
+};
+
+const els = {
+  tbody: document.getElementById("visitsTableBody"),
+  day: document.getElementById("scheduleDay"),
+  status: document.getElementById("visitStatus"),
+  search: document.getElementById("searchPatient"),
+  error: document.getElementById("errorBanner"),
+  liveDot: document.getElementById("liveDot"),
+  liveText: document.getElementById("liveText"),
+  queuePanel: document.getElementById("queuePanel"),
+  queueSummary: document.getElementById("queueSummary"),
+  queueList: document.getElementById("queueList"),
+  nowServing: document.getElementById("nowServing"),
+  callNext: document.getElementById("callNextButton"),
+  followUpPanel: document.getElementById("followUpPanel"),
+  followUpSummary: document.getElementById("followUpSummary"),
+  followUpList: document.getElementById("followUpList")
+};
+
+// ---------- API helper ----------
+
+async function api(path, options = {}) {
+  const response = await fetch(path, {
+    ...options,
+    headers: { "Content-Type": "application/json", ...window.HOPRMS.headers(), ...(options.headers || {}) }
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(body.error || `Request failed (${response.status})`);
+  }
+  return body;
+}
+
+function showError(message) {
+  els.error.textContent = message;
+  els.error.hidden = !message;
+}
+
+// ---------- Helpers ----------
+
+// YYYY-MM-DD in the browser's local time zone (toISOString() would use UTC).
+function localDateString(d) {
+  const pad = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+// "13:05" -> "01:05 PM"
+function formatTime(hhmm) {
+  const [h, m] = hhmm.split(":").map(Number);
+  const suffix = h >= 12 ? "PM" : "AM";
+  const hour12 = h % 12 === 0 ? 12 : h % 12;
+  return `${String(hour12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${suffix}`;
+}
+
+function el(tag, props = {}, children = []) {
+  const node = document.createElement(tag);
+  Object.assign(node, props);
+  for (const child of children) node.append(child);
+  return node;
+}
+
+// ---------- Header clock ----------
+
+function updateDateTime() {
+  const now = new Date();
+  document.getElementById("liveDate").textContent = now.toLocaleDateString("en-US", {
+    weekday: "long", year: "numeric", month: "long", day: "numeric"
+  });
+  document.getElementById("liveTime").textContent = now.toLocaleTimeString("en-US", {
+    hour: "2-digit", minute: "2-digit", second: "2-digit"
+  });
+}
+
+// ---------- Loading data ----------
+
+async function loadDoctor() {
+  try {
+    const doctor = await api(`api/doctors/${doctorId}`);
+    const fullName = `Dr. ${doctor.firstName} ${doctor.lastName}`.trim();
+    document.getElementById("doctorName").textContent = fullName;
+    document.getElementById("doctorSubtitle").textContent = `${doctor.department} • ${doctor.speciality}`;
+    document.getElementById("doctorInitials").textContent =
+      ((doctor.firstName[0] || "") + (doctor.lastName[0] || "")).toUpperCase();
+    document.title = `${fullName} — Booked Visits`;
+  } catch (err) {
+    showError(`Could not load doctor: ${err.message}`);
+  }
+}
+
+async function loadVisits() {
+  const requestedDate = state.date;
+  try {
+    const data = await api(`api/doctors/${doctorId}/visits?date=${encodeURIComponent(requestedDate)}`);
+    if (requestedDate !== state.date) return; // the user picked another day meanwhile
+    state.visits = data.visits;
+    showError("");
+  } catch (err) {
+    state.visits = [];
+    showError(`Could not load visits: ${err.message}`);
+  }
+  render();
+}
+
+// Changes a visit's status. control (a select or button) is disabled while saving.
+async function changeStatus(visitId, newStatus, control) {
+  const visit = state.visits.find(v => v.id === visitId);
+  const previous = visit ? visit.status : null;
+  if (control) control.disabled = true;
+  try {
+    const updated = await api(`api/visits/${visitId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: newStatus })
+    });
+    applyVisitUpdate(updated);
+    showError("");
+  } catch (err) {
+    if (previous && control && control.tagName === "SELECT") control.value = previous;
+    showError(`Could not update visit: ${err.message}`);
+  } finally {
+    if (control) control.disabled = false;
+  }
+}
+
+function patientName(visit) {
+  return visit.patient.name;
+}
+
+function isToday() {
+  return state.date === localDateString(new Date());
+}
+
+// "2026-12-13T10:05" (hospital local time) -> "10:05 AM"
+function formatClock(dateTime) {
+  return formatTime(dateTime.slice(11, 16));
+}
+
+function minutesSince(dateTime) {
+  const minutes = Math.round((Date.now() - new Date(dateTime).getTime()) / 60000);
+  return Math.max(0, minutes);
+}
+
+// "waiting 12 min", "waiting 1 h 05 min", or "just arrived"
+function waitedText(dateTime) {
+  const m = minutesSince(dateTime);
+  if (m < 1) return "just arrived";
+  if (m < 60) return `waiting ${m} min`;
+  return `waiting ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`;
+}
+
+// ---------- Waiting queue ----------
+
+function waitingVisits() {
+  const rank = v => v.queueRank ?? Number.MAX_SAFE_INTEGER;
+  return state.visits
+    .filter(v => v.status === "checked_in")
+    .sort((a, b) => rank(a) - rank(b) || (a.queueNo ?? 0) - (b.queueNo ?? 0));
+}
+
+async function callNextPatient() {
+  const withDoctor = state.visits.filter(v => v.status === "in_clinic");
+  if (withDoctor.length > 0) {
+    const names = withDoctor.map(patientName).join(", ");
+    if (!confirm(`${isDoctor ? "You are" : "The doctor is"} still with ${names}. Call the next patient in anyway?`)) return;
+  }
+  els.callNext.disabled = true;
+  try {
+    const called = await api(`api/doctors/${doctorId}/queue/next`, { method: "POST" });
+    applyVisitUpdate(called);
+    showError("");
+  } catch (err) {
+    showError(`Could not call the next patient: ${err.message}`);
+  } finally {
+    els.callNext.disabled = false;
+  }
+}
+
+// Moves a waiting patient up (-1) or down (+1) and saves the new order.
+async function moveInQueue(visitId, step) {
+  const order = waitingVisits().map(v => v.id);
+  const from = order.indexOf(visitId);
+  const to = from + step;
+  if (from < 0 || to < 0 || to >= order.length) return;
+  [order[from], order[to]] = [order[to], order[from]];
+  try {
+    const queue = await api(`api/doctors/${doctorId}/queue`, {
+      method: "PUT",
+      body: JSON.stringify({ visitIds: order })
+    });
+    queue.waiting.forEach(v => applyVisitUpdate(v, false));
+    render();
+    showError("");
+  } catch (err) {
+    showError(`Could not reorder the queue: ${err.message}`);
+    loadVisits(); // the queue may have changed on another screen
+  }
+}
+
+function undoCheckIn(visit) {
+  if (!confirm(`Remove ${patientName(visit)} from the queue? Their ticket #${visit.queueNo} will be cancelled and the visit goes back to Upcoming.`)) return;
+  changeStatus(visit.id, "upcoming");
+}
+
+function renderQueue() {
+  els.queuePanel.hidden = !isToday();
+  if (!isToday()) return;
+
+  const waiting = waitingVisits();
+  const withDoctor = state.visits.filter(v => v.status === "in_clinic");
+
+  els.queueSummary.textContent = waiting.length === 0
+    ? "No one is waiting."
+    : `${waiting.length} waiting • longest: ${waitedText(waiting.reduce((a, b) =>
+        a.checkedInAt <= b.checkedInAt ? a : b).checkedInAt).replace("waiting ", "")}`;
+  els.callNext.disabled = waiting.length === 0;
+  els.callNext.hidden = !(isDoctor || isAssistant);
+
+  els.nowServing.hidden = withDoctor.length === 0;
+  els.nowServing.replaceChildren(el("span", { className: "label", textContent: "With the doctor now" }),
+    ...withDoctor.map(v => el("span", {}, [
+      el("span", { className: "ticket", textContent: v.queueNo ? `#${v.queueNo}` : "–" }), " ",
+      el("strong", { textContent: patientName(v), dir: "auto" })
+    ])));
+
+  if (waiting.length === 0) {
+    els.queueList.replaceChildren(el("li", {
+      className: "queue-empty",
+      textContent: isAssistant
+        ? "When a patient arrives, press “Check in” on their row below. Walk-ins: use + Book Visit."
+        : "No patients are waiting. The assistant checks patients in when they arrive."
+    }));
+    return;
+  }
+
+  els.queueList.replaceChildren(...waiting.map((v, i) => {
+    const up = el("button", { type: "button", className: "btn-small", textContent: "↑", title: "Move up", disabled: i === 0 });
+    const down = el("button", { type: "button", className: "btn-small", textContent: "↓", title: "Move down", disabled: i === waiting.length - 1 });
+    const callIn = el("button", { type: "button", className: "btn-small solid", textContent: "Call in" });
+    const remove = el("button", { type: "button", className: "btn-small", textContent: "Remove", title: "Undo check-in" });
+    up.setAttribute("aria-label", `Move ${patientName(v)} up`);
+    down.setAttribute("aria-label", `Move ${patientName(v)} down`);
+    up.addEventListener("click", () => moveInQueue(v.id, -1));
+    down.addEventListener("click", () => moveInQueue(v.id, +1));
+    callIn.addEventListener("click", () => changeStatus(v.id, "in_clinic", callIn));
+    remove.addEventListener("click", () => undoCheckIn(v));
+
+    return el("li", { className: "queue-item" }, [
+      el("span", { className: "queue-pos", textContent: i + 1 }),
+      el("span", { className: "ticket", textContent: `#${v.queueNo}`, title: "Ticket number" }),
+      el("div", { className: "queue-who" }, [
+        el("strong", { textContent: patientName(v), dir: "auto" }),
+        el("span", {
+          className: "patient-meta",
+          textContent: `Booked ${formatTime(v.time)} • arrived ${formatClock(v.checkedInAt)} • ${waitedText(v.checkedInAt)}${v.reason ? " • " + v.reason : ""}`
+        })
+      ]),
+      // Doctors only call patients in; reordering and removing are the assistant's job.
+      el("div", { className: "queue-actions" },
+        isAssistant ? [up, down, callIn, remove] : isDoctor ? [callIn] : [])
+    ]);
+  }));
+}
+
+// Insert or replace a visit in the current day's list (used by PATCH replies and live events).
+function applyVisitUpdate(visit, rerender = true) {
+  if (visit.doctorId !== doctorId) return;
+  if (visit.status !== "in_clinic") removeCallAlert(visit.id); // no longer needs calling in
+  const index = state.visits.findIndex(v => v.id === visit.id);
+  if (visit.date !== state.date) {
+    if (index >= 0) state.visits.splice(index, 1); // moved to another day
+  } else if (index >= 0) {
+    state.visits[index] = visit;
+  } else {
+    state.visits.push(visit);
+    state.visits.sort((a, b) => a.time.localeCompare(b.time));
+  }
+  if (rerender) render();
+}
+
+// ---------- Rendering ----------
+
+function render() {
+  renderCounters();
+  renderQueue();
+  renderFollowUps();
+  renderTable();
+}
+
+function renderCounters() {
+  // "Booked" leaves out cancelled visits; no-show and cancelled have no card (use the status filter).
+  document.getElementById("count-all").textContent = state.visits.filter(v => v.status !== "cancelled").length;
+  for (const code of Object.keys(STATUS_LABELS)) {
+    const counter = document.getElementById(`count-${code}`);
+    if (counter) counter.textContent = state.visits.filter(v => v.status === code).length;
+  }
+  document.querySelectorAll(".counter-card").forEach(card => {
+    card.classList.toggle("active", card.dataset.status === state.status);
+  });
+}
+
+function visibleVisits() {
+  const q = state.query;
+  return state.visits.filter(v => {
+    const matchesStatus = state.status === "all" || v.status === state.status;
+    const matchesQuery = !q ||
+      v.patient.name.toLowerCase().includes(q) ||
+      v.reason.toLowerCase().includes(q) ||
+      String(v.id).includes(q) ||
+      String(v.patient.id).includes(q);
+    return matchesStatus && matchesQuery;
+  });
+}
+
+function renderTable() {
+  const list = visibleVisits();
+  els.tbody.replaceChildren();
+
+  if (list.length === 0) {
+    const message = state.visits.length === 0 ? "No visits booked for this day." : "No matching visits found.";
+    els.tbody.append(el("tr", { className: "empty-row" }, [el("td", { colSpan: 5, textContent: message })]));
+    return;
+  }
+
+  // Built with textContent (not innerHTML) so patient data can never inject HTML.
+  const today = isToday();
+  for (const visit of list) {
+    // Waiting and In Clinic only make sense on the day itself.
+    const select = el("select", { className: "status-select", title: "Change status" },
+      Object.entries(STATUS_LABELS).map(([code, label]) =>
+        el("option", {
+          value: code,
+          textContent: label,
+          selected: code === visit.status,
+          disabled: !today && code !== visit.status && (code === "checked_in" || code === "in_clinic")
+        })));
+    select.addEventListener("change", () => {
+      if (select.value === "cancelled" && !confirm(`Cancel ${patientName(visit)}'s visit at ${formatTime(visit.time)}? The slot becomes free for booking.`)) {
+        select.value = visit.status;
+        return;
+      }
+      changeStatus(visit.id, select.value, select);
+    });
+
+    const actions = isAssistant ? assistantActions(visit, select, today)
+      : isDoctor ? doctorActions(visit, today)
+      : [];
+
+    // Under the badge: ticket and arrival time, or queue position while waiting.
+    let note = "";
+    if (visit.status === "checked_in") {
+      const position = waitingVisits().findIndex(v => v.id === visit.id) + 1;
+      note = `#${visit.queueNo} • ${position === 1 ? "next in line" : `position ${position}`} • arrived ${formatClock(visit.checkedInAt)}`;
+    } else if (visit.queueNo && visit.checkedInAt) {
+      note = `#${visit.queueNo} • arrived ${formatClock(visit.checkedInAt)}`;
+    }
+
+    const rowClass = [visit.id === lastBookedId ? "just-added" : "", visit.status.replace("_", "-")].join(" ").trim();
+    els.tbody.append(el("tr", { className: rowClass }, [
+      el("td", {}, [el("strong", { textContent: formatTime(visit.time) })]),
+      el("td", {}, [
+        el("a", {
+          className: "patient-name",
+          href: `dr.html?visit=${visit.id}`,
+          title: "Open patient record and clinical notes",
+          textContent: visit.patient.name,
+          dir: "auto"
+        }),
+        el("div", { className: "patient-meta", textContent: `ID: ${visit.patient.id} • Age: ${visit.patient.age}` })
+      ]),
+      el("td", { textContent: visit.reason }),
+      el("td", {}, [
+        el("span", {
+          className: `badge ${visit.status.replace("_", "-")}`,
+          textContent: STATUS_LABELS[visit.status] || visit.status
+        }),
+        ...(note ? [el("span", { className: "status-note", textContent: note })] : [])
+      ]),
+      el("td", {}, [el("div", { className: "update-cell" }, actions)])
+    ]));
+  }
+}
+
+// Assistant: check in, and any status from the list.
+function assistantActions(visit, select, today) {
+  const actions = [];
+  if (today && visit.status === "upcoming") {
+    const checkIn = el("button", { type: "button", className: "btn-small solid", textContent: "Check in" });
+    checkIn.title = "The patient has arrived: add them to the waiting queue";
+    checkIn.addEventListener("click", () => changeStatus(visit.id, "checked_in", checkIn));
+    actions.push(checkIn);
+  }
+  actions.push(select);
+  return actions;
+}
+
+// Doctor: only "Call in" (waiting -> in clinic) and "Complete" (in clinic -> completed),
+// plus asking the assistant for a follow-up once the patient has been seen.
+function doctorActions(visit, today) {
+  const actions = [];
+  if (today && visit.status === "checked_in") {
+    const callIn = el("button", { type: "button", className: "btn-small solid", textContent: "Call in" });
+    callIn.addEventListener("click", () => changeStatus(visit.id, "in_clinic", callIn));
+    actions.push(callIn);
+  }
+  if (visit.status === "in_clinic") {
+    const complete = el("button", { type: "button", className: "btn-small solid", textContent: "Complete" });
+    complete.addEventListener("click", () => {
+      if (confirm(`Mark ${patientName(visit)}'s visit as completed?`)) changeStatus(visit.id, "completed", complete);
+    });
+    actions.push(complete);
+  }
+  if (visit.status === "in_clinic" || visit.status === "completed") {
+    const latest = state.followUps.filter(f => f.visitId === visit.id).sort((a, b) => b.id - a.id)[0];
+    if (latest && latest.status !== "closed") {
+      actions.push(el("span", { className: "follow-up-label", textContent: window.HOPRMSFollowUp.describe(latest) }));
+    } else {
+      const followUp = el("button", { type: "button", className: "btn-small", textContent: "Follow-up…" });
+      followUp.title = "Ask the assistant to book a follow-up visit";
+      followUp.addEventListener("click", () => window.HOPRMSFollowUp.open(visit, applyFollowUpUpdate));
+      actions.push(followUp);
+    }
+  }
+  if (actions.length === 0) actions.push(el("span", { className: "follow-up-label", textContent: "—" }));
+  return actions;
+}
+
+// ---------- Follow-up requests ----------
+
+async function loadFollowUps() {
+  try {
+    state.followUps = await api(`api/doctors/${doctorId}/follow-ups?status=all`);
+  } catch (err) {
+    showError(`Could not load follow-up requests: ${err.message}`);
+  }
+  render();
+}
+
+function applyFollowUpUpdate(followUp) {
+  if (followUp.doctorId !== doctorId) return;
+  const index = state.followUps.findIndex(f => f.id === followUp.id);
+  if (index >= 0) state.followUps[index] = followUp;
+  else state.followUps.push(followUp);
+  render();
+}
+
+function renderFollowUps() {
+  els.followUpPanel.hidden = !isAssistant;
+  if (!isAssistant) return;
+  const pending = state.followUps
+    .filter(f => f.status === "pending")
+    .sort((a, b) => a.earliest.localeCompare(b.earliest) || a.id - b.id);
+  const today = localDateString(new Date());
+
+  els.followUpSummary.textContent = pending.length === 0
+    ? "Nothing to book. Requests from the doctor appear here."
+    : `${pending.length} to book • call the patient, agree a date and time, then book it`;
+
+  if (pending.length === 0) {
+    els.followUpList.replaceChildren(el("li", { className: "queue-empty", textContent: "No follow-up requests waiting." }));
+    return;
+  }
+
+  els.followUpList.replaceChildren(...pending.map(f => {
+    const book = el("button", { type: "button", className: "btn-small solid", textContent: "Book…" });
+    const close = el("button", { type: "button", className: "btn-small", textContent: "Close…" });
+    close.title = "Not booking it, e.g. the patient declined or can't be reached";
+    book.addEventListener("click", () => openFollowUpBooking(f));
+    close.addEventListener("click", () => closeFollowUp(f, close));
+
+    const contact = f.patient.phone
+      ? el("a", { href: `tel:${f.patient.phone}`, textContent: f.patient.phone })
+      : el("span", { textContent: "no phone on file" });
+    const from = f.fromVisit ? `from the visit on ${f.fromVisit.date}${f.fromVisit.reason ? ` (${f.fromVisit.reason})` : ""}` : "";
+
+    return el("li", { className: `queue-item follow-up-item${f.earliest <= today ? " due" : ""}` }, [
+      el("div", { className: "queue-who" }, [
+        el("strong", { textContent: f.patient.name, dir: "auto" }),
+        el("span", { className: "patient-meta" }, [`ID ${f.patient.id} • `, contact, from ? ` • ${from}` : ""]),
+        el("span", { className: "follow-up-when", textContent: `Book between ${window.HOPRMSFollowUp.formatRange(f)}` }),
+        ...(f.note ? [el("span", { className: "follow-up-note", textContent: `Doctor's note: ${f.note}`, dir: "auto" })] : [])
+      ]),
+      el("div", { className: "queue-actions" }, [book, close])
+    ]);
+  }));
+}
+
+async function closeFollowUp(f, button) {
+  const reason = prompt(`Why is ${f.patient.name}'s follow-up not being booked?`, "Patient declined");
+  if (reason === null) return;
+  if (!reason.trim()) return showError("Give a reason to close the follow-up request.");
+  button.disabled = true;
+  try {
+    applyFollowUpUpdate(await api(`api/follow-ups/${f.id}/close`, {
+      method: "POST",
+      body: JSON.stringify({ reason: reason.trim() })
+    }));
+    showError("");
+  } catch (err) {
+    showError(`Could not close the request: ${err.message}`);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+// ---------- Live updates ----------
+
+function connectLiveUpdates() {
+  const source = new LiveEvents("api/events");
+  source.onopen = () => {
+    els.liveDot.classList.add("on");
+    els.liveText.textContent = "Live — changes from other screens appear automatically";
+    loadVisits(); // catch up on anything missed while disconnected
+    loadFollowUps();
+  };
+  source.onerror = () => {
+    // LiveEvents reconnects by itself.
+    els.liveDot.classList.remove("on");
+    els.liveText.textContent = "Live updates disconnected — reconnecting…";
+  };
+  source.addEventListener("visit-updated", e => applyVisitUpdate(JSON.parse(e.data)));
+  source.addEventListener("follow-up-updated", e => applyFollowUpUpdate(JSON.parse(e.data)));
+  source.addEventListener("patient-called", e => showCallAlert(JSON.parse(e.data)));
+}
+
+// ---------- "Call this patient in" alerts (assistants) ----------
+
+const callAlerts = document.getElementById("callAlerts");
+
+// The doctor pressed Call in: tell the assistant to send that patient in.
+function showCallAlert(visit) {
+  if (!isAssistant || visit.doctorId !== doctorId) return;
+  removeCallAlert(visit.id); // one message per patient
+  const done = el("button", { type: "button", textContent: "Done" });
+  done.title = "The patient has been called";
+  done.addEventListener("click", () => removeCallAlert(visit.id));
+  const now = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+  const alert = el("div", { className: "call-alert" }, [
+    el("span", { className: "ticket", textContent: visit.queueNo ? `#${visit.queueNo}` : "–" }),
+    el("div", { className: "text" }, [
+      el("strong", { textContent: `Please call in: ${visit.patient.name}`, dir: "auto" }),
+      el("span", { textContent: `${visit.doctorName} is ready for this patient • ${now}` })
+    ]),
+    done
+  ]);
+  alert.dataset.visitId = visit.id;
+  callAlerts.append(alert);
+  chime();
+}
+
+function removeCallAlert(visitId) {
+  callAlerts.querySelector(`[data-visit-id="${visitId}"]`)?.remove();
+}
+
+// A short two-note chime. Browsers may block sound until the page has been clicked once; then it stays silent.
+function chime() {
+  try {
+    const audio = new (window.AudioContext || window.webkitAudioContext)();
+    [880, 660].forEach((freq, i) => {
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, audio.currentTime + i * 0.25);
+      gain.gain.exponentialRampToValueAtTime(0.2, audio.currentTime + i * 0.25 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + i * 0.25 + 0.4);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(audio.currentTime + i * 0.25);
+      osc.stop(audio.currentTime + i * 0.25 + 0.45);
+    });
+    setTimeout(() => audio.close(), 1200);
+  } catch (e) {
+    // No sound available: the message is enough.
+  }
+}
+
+// ---------- Booking a visit ----------
+
+const booking = {
+  dialog: document.getElementById("bookingDialog"),
+  form: document.getElementById("bookingForm"),
+  date: document.getElementById("bookDate"),
+  time: document.getElementById("bookTime"),
+  patient: document.getElementById("bookPatient"),
+  newFields: document.getElementById("newPatientFields"),
+  reason: document.getElementById("bookReason"),
+  error: document.getElementById("bookingError"),
+  save: document.getElementById("bookSave"),
+  walkInField: document.getElementById("walkInField"),
+  checkIn: document.getElementById("bookCheckIn"),
+  hint: document.getElementById("bookingHint"),
+  followUp: null   // the follow-up request being booked, if any
+};
+
+// The walk-in option only applies to today's bookings (and not to follow-ups).
+function updateWalkIn() {
+  const today = booking.date.value === localDateString(new Date()) && !booking.followUp;
+  booking.walkInField.hidden = !today;
+  if (!today) booking.checkIn.checked = false;
+}
+
+// Ticking "walk-in" with no time chosen fills in now (rounded down to 5 minutes).
+booking.checkIn.addEventListener("change", () => {
+  if (booking.checkIn.checked && !booking.time.value) {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    booking.time.value = `${pad(now.getHours())}:${pad(now.getMinutes() - now.getMinutes() % 5)}`;
+  }
+});
+booking.date.addEventListener("change", updateWalkIn);
+const NEW_PATIENT = "new";
+let lastBookedId = null; // highlighted in the table after saving
+
+// Puts the dialog in normal mode (followUp null) or follow-up mode (patient fixed, no walk-in).
+function resetBookingDialog(followUp) {
+  booking.followUp = followUp;
+  booking.form.reset();
+  booking.error.hidden = true;
+  booking.newFields.hidden = true;
+  booking.patient.disabled = !!followUp;
+  booking.time.value = "";
+  booking.date.min = localDateString(new Date());
+  document.getElementById("bookingTitle").textContent = followUp ? "Book Follow-up" : "Book a Visit";
+  document.getElementById("bookingSubtitle").textContent = document.getElementById("doctorName").textContent;
+  booking.hint.hidden = !followUp;
+}
+
+async function openFollowUpBooking(f) {
+  resetBookingDialog(f);
+  const today = localDateString(new Date());
+  booking.date.value = f.earliest < today ? today : f.earliest;
+  booking.reason.value = "Follow-up Visit";
+  booking.walkInField.hidden = true;
+  booking.hint.textContent = `The doctor asked for a follow-up between ${window.HOPRMSFollowUp.formatRange(f)}`
+    + `${f.note ? ` (“${f.note}”)` : ""}. Agree the date and time with the patient`
+    + `${f.patient.phone ? ` on ${f.patient.phone}` : ""}, then save.`;
+  booking.patient.replaceChildren(el("option", { value: f.patient.id, textContent: `${f.patient.name} — ID ${f.patient.id}` }));
+  booking.dialog.showModal();
+}
+
+async function openBooking() {
+  resetBookingDialog(null);
+  const today = localDateString(new Date());
+  booking.date.value = state.date < today ? today : state.date;
+  updateWalkIn();
+
+  booking.patient.replaceChildren(el("option", { value: "", textContent: "Loading patients…" }));
+  booking.dialog.showModal();
+  try {
+    const patients = await api("api/patients");
+    booking.patient.replaceChildren(
+      el("option", { value: "", textContent: "Choose a patient…" }),
+      el("option", { value: NEW_PATIENT, textContent: "+ Register a new patient" }),
+      ...patients.map(p => el("option", {
+        value: p.id,
+        textContent: `${p.name} — ID ${p.id}${p.age != null ? ` • Age ${p.age}` : ""}`
+      })));
+  } catch (err) {
+    showBookingError(`Could not load patients: ${err.message}`);
+  }
+}
+
+function showBookingError(message) {
+  booking.error.textContent = message;
+  booking.error.hidden = false;
+}
+
+function value(id) {
+  return document.getElementById(id).value.trim();
+}
+
+async function saveBooking(event) {
+  event.preventDefault();
+  booking.error.hidden = true;
+
+  const date = booking.date.value;
+  const time = booking.time.value;
+  const isNew = booking.patient.value === NEW_PATIENT;
+  if (!date || !time) return showBookingError("Choose a date and a time.");
+  if (!booking.patient.value) return showBookingError("Choose a patient, or register a new one.");
+  if (isNew && (!value("npFirst") || !value("npLast"))) return showBookingError("Enter the new patient's first and last name.");
+
+  const f = booking.followUp;
+  if (f && (date < f.earliest || date > f.latest) &&
+      !confirm(`${date} is outside the doctor's requested range (${window.HOPRMSFollowUp.formatRange(f)}). Book it anyway?`)) {
+    return;
+  }
+
+  booking.save.disabled = true;
+  try {
+    if (f) {
+      const result = await api(`api/follow-ups/${f.id}/book`, {
+        method: "POST",
+        body: JSON.stringify({ date, time, reason: booking.reason.value.trim() })
+      });
+      applyFollowUpUpdate(result.followUp);
+      await showBookedVisit(result.visit);
+      return;
+    }
+
+    let patientId = Number(booking.patient.value);
+    if (isNew) {
+      const patient = await api("api/patients", {
+        method: "POST",
+        body: JSON.stringify({
+          firstName: value("npFirst"),
+          lastName: value("npLast"),
+          dob: value("npDob") || null,
+          gender: value("npGender") || null,
+          nationalId: value("npNationalId") || null,
+          phone: value("npPhone") || null
+        })
+      });
+      patientId = patient.id;
+      // From now on the patient exists: if booking fails below, don't register them twice.
+      booking.patient.append(el("option", { value: patient.id, textContent: `${patient.name} — ID ${patient.id}` }));
+      booking.patient.value = patient.id;
+      booking.newFields.hidden = true;
+    }
+
+    const visit = await api("api/visits", {
+      method: "POST",
+      body: JSON.stringify({
+        doctorId, patientId, date, time,
+        reason: booking.reason.value.trim(),
+        checkIn: booking.checkIn.checked
+      })
+    });
+
+    await showBookedVisit(visit);
+  } catch (err) {
+    showBookingError(err.message);
+  } finally {
+    booking.save.disabled = false;
+  }
+}
+
+// Closes the dialog and shows the new visit, highlighted, on the day it was booked for.
+async function showBookedVisit(visit) {
+  booking.dialog.close();
+  lastBookedId = visit.id;
+  if (state.date !== visit.date) {
+    state.date = visit.date;
+    els.day.value = visit.date;
+    await loadVisits();
+  } else {
+    applyVisitUpdate(visit);
+  }
+}
+
+booking.patient.addEventListener("change", () => {
+  booking.newFields.hidden = booking.patient.value !== NEW_PATIENT;
+});
+document.getElementById("bookButton").addEventListener("click", openBooking);
+document.getElementById("bookCancel").addEventListener("click", () => booking.dialog.close());
+booking.form.addEventListener("submit", saveBooking);
+
+// ---------- Wiring ----------
+
+function setStatusFilter(status) {
+  state.status = status;
+  els.status.value = status;
+  render();
+}
+
+document.querySelectorAll(".counter-card").forEach(card => {
+  card.addEventListener("click", () => setStatusFilter(card.dataset.status));
+});
+els.status.addEventListener("change", () => setStatusFilter(els.status.value));
+els.search.addEventListener("input", () => {
+  state.query = els.search.value.toLowerCase().trim();
+  renderTable();
+});
+els.day.addEventListener("change", () => {
+  state.date = els.day.value || localDateString(new Date());
+  loadVisits();
+});
+
+els.callNext.addEventListener("click", callNextPatient);
+
+// Booking (and registering patients) is the assistant's job.
+document.getElementById("bookButton").hidden = !isAssistant;
+if (isDoctor) document.querySelector("th:last-child").textContent = "Your Actions";
+
+els.day.value = state.date;
+updateDateTime();
+setInterval(updateDateTime, 1000);
+setInterval(renderQueue, 30000); // keep "waiting N min" current
+loadDoctor();
+loadVisits();
+loadFollowUps();
+connectLiveUpdates();
+</script>
+</body>
+</html>

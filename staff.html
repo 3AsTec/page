@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HOPRMS — Choose your name</title>
+  <script src="address.js"></script>
+  <script src="online.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    [hidden] { display: none !important; }
+    body { background: #f8fafc; color: #0f172a; padding: 3rem 1rem; }
+    main { max-width: 900px; margin: 0 auto; }
+    .back { display: inline-block; color: #0f766e; font-weight: 600; text-decoration: none; font-size: 0.9rem; margin-bottom: 1rem; }
+    .back:hover { text-decoration: underline; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+    p.lead { color: #64748b; margin-bottom: 1.5rem; }
+    .search { width: 100%; max-width: 360px; padding: 0.6rem 0.85rem; border: 1px solid #e2e8f0; border-radius: 8px;
+              font-size: 0.95rem; margin-bottom: 1rem; background: #fff; }
+    .search:focus { outline: none; border-color: #0f766e; }
+    ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; }
+    a.person { display: flex; align-items: center; gap: 0.9rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+               padding: 1rem 1.25rem; color: #0f172a; text-decoration: none; height: 100%; }
+    a.person:hover, a.person:focus-visible { border-color: #0f766e; background: #f0fdfa; outline: none; }
+    .avatar { flex: none; width: 44px; height: 44px; border-radius: 10px; background: #f0fdfa; color: #0f766e;
+              border: 1px solid #ccfbf1; display: grid; place-items: center; font-weight: 700; }
+    .name { font-weight: 600; color: #0f766e; }
+    .detail { display: block; color: #64748b; font-size: 0.85rem; margin-top: 0.15rem; }
+    .message { background: #fff; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 1.5rem; color: #64748b; text-align: center; }
+    .message.error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="hoprms.html">← All applications</a>
+    <h1 id="title">Loading…</h1>
+    <p class="lead" id="lead"></p>
+    <input class="search" id="search" type="search" placeholder="Search by name…" aria-label="Search by name" hidden>
+    <ul id="list"></ul>
+    <p class="message" id="message" hidden></p>
+  </main>
+
+<script>
+// Which list to show, from ?app=doctors | assistants | accounts.
+const APPS = {
+  doctors: {
+    title: "Doctors' Application",
+    lead: "Choose your name to open your schedule.",
+    url: "api/doctors",
+    empty: "No doctors yet. The account manager adds them.",
+    name: d => ("Dr. " + d.firstName + " " + (d.lastName || "")).trim(),
+    detail: d => [d.speciality, d.department].filter(Boolean).join(" • "),
+    open: d => "drschdl.html?doctor=" + d.id,
+  },
+  assistants: {
+    title: "Assistants' Application",
+    lead: "Choose your name to open the schedule of the doctor you work with.",
+    url: "api/assistants",
+    empty: "No assistants yet. The account manager adds them.",
+    name: s => (s.firstName + " " + (s.lastName || "")).trim(),
+    detail: s => [s.title, s.doctorName ? "Works with " + s.doctorName : null].filter(Boolean).join(" • "),
+    open: s => "drschdl.html?doctor=" + s.doctorId,
+  },
+  accounts: {
+    title: "Accountants' Application",
+    lead: "Choose your name to open completed visits and billing.",
+    url: "api/accountants",
+    empty: "No accountants yet. The account manager adds them.",
+    name: s => (s.firstName + " " + (s.lastName || "")).trim(),
+    detail: s => s.title || "",
+    open: s => "acc.html",
+  },
+};
+
+const appKey = new URLSearchParams(location.search).get("app");
+const app = APPS[appKey];
+const listEl = document.getElementById("list");
+const messageEl = document.getElementById("message");
+const searchEl = document.getElementById("search");
+
+function showMessage(text, isError) {
+  messageEl.textContent = text;
+  messageEl.classList.toggle("error", !!isError);
+  messageEl.hidden = false;
+}
+
+function initials(name) {
+  return name.replace(/^Dr\.\s*/, "").split(/\s+/).filter(Boolean).slice(0, 2)
+    .map(w => w[0].toUpperCase()).join("");
+}
+
+function render(people) {
+  listEl.replaceChildren(...people.map(p => {
+    const name = app.name(p);
+    const a = document.createElement("a");
+    a.className = "person";
+    a.href = app.open(p);
+    a.dataset.search = name.toLowerCase();
+    // Remember who picked the screen (read by user-bar.js on the next pages).
+    a.addEventListener("click", () => {
+      const user = { app: appKey, id: p.id, name };
+      if (appKey === "assistants") user.doctorId = p.doctorId;
+      localStorage.setItem("hoprms.user", JSON.stringify(user));
+    });
+
+    const avatar = document.createElement("span");
+    avatar.className = "avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.textContent = initials(name);
+
+    const text = document.createElement("span");
+    const nameEl = document.createElement("span");
+    nameEl.className = "name";
+    nameEl.dir = "auto";
+    nameEl.textContent = name;
+    const detail = document.createElement("span");
+    detail.className = "detail";
+    detail.textContent = app.detail(p);
+    text.append(nameEl, detail);
+
+    a.append(avatar, text);
+    const li = document.createElement("li");
+    li.append(a);
+    return li;
+  }));
+}
+
+searchEl.addEventListener("input", () => {
+  const q = searchEl.value.trim().toLowerCase();
+  let shown = 0;
+  for (const li of listEl.children) {
+    const match = li.firstChild.dataset.search.includes(q);
+    li.hidden = !match;
+    if (match) shown++;
+  }
+  if (shown === 0) showMessage("No one matches \"" + searchEl.value.trim() + "\".");
+  else messageEl.hidden = true;
+});
+
+async function load() {
+  if (!app) {
+    document.getElementById("title").textContent = "Unknown application";
+    showMessage("Go back and choose one of the three applications.", true);
+    return;
+  }
+  document.title = "HOPRMS — " + app.title;
+  document.getElementById("title").textContent = app.title;
+  document.getElementById("lead").textContent = app.lead;
+  try {
+    const res = await fetch(app.url);
+    const body = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((body && body.error) || "The server answered " + res.status);
+    const people = body.filter(p => p.active);
+    if (people.length === 0) { showMessage(app.empty); return; }
+    render(people);
+    searchEl.hidden = people.length < 6;
+  } catch (e) {
+    showMessage("Could not load the list: " + (e.message === "Failed to fetch" ? "the server is not reachable." : e.message), true);
+  }
+}
+
+load();
+</script>
+</body>
+</html>

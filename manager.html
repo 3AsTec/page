@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HOPRMS — Account Manager</title>
+  <link rel="stylesheet" href="acc.css">
+  <link rel="stylesheet" href="manager.css">
+  <script src="address.js"></script>
+  <script src="online.js"></script>
+  <script src="user-bar.js"></script>
+</head>
+<body>
+
+  <header>
+    <h1>Account Manager</h1>
+    <p>Performance, packages, prices, staff and users of the clinic</p>
+    <nav class="tabs" aria-label="Parts of this page">
+      <a href="#performance">Performance</a>
+      <a href="#packages">Packages</a>
+      <a href="#prices">Price lists</a>
+      <a href="#staff">Staff</a>
+      <a href="#users">Users</a>
+    </nav>
+  </header>
+
+  <p class="balance" id="balance"><span role="status">Loading the balance…</span>
+    <a class="btn" href="https://www.3astec.com/?top-up" target="_blank" rel="noopener">Top up…</a></p>
+
+  <p class="error-banner" id="error" role="alert" hidden></p>
+
+  <main>
+    <section id="performance" hidden>
+      <div class="interactive-toolbar">
+        <select id="period" aria-label="Period">
+          <option value="30">Last 30 days</option>
+          <option value="month">This month</option>
+          <option value="lastMonth">Last month</option>
+          <option value="year">This year</option>
+          <option value="lastYear">Last year</option>
+          <option value="own">Own dates</option>
+        </select>
+        <label>From <input type="date" id="from"></label>
+        <label>To <input type="date" id="to"></label>
+      </div>
+      <ul id="figures"></ul>
+      <p class="muted note" id="figuresNote"></p>
+
+      <div class="charts">
+        <figure class="panel">
+          <figcaption id="billedTitle"></figcaption>
+          <div class="chart" id="billedChart"></div>
+        </figure>
+        <figure class="panel">
+          <figcaption id="visitsTitle"></figcaption>
+          <div class="chart" id="visitsChart"></div>
+        </figure>
+      </div>
+      <details class="panel">
+        <summary>Show both charts as a table</summary>
+        <div class="table-wrap"><table>
+          <thead><tr><th id="seriesUnit"></th><th class="number">Completed visits</th><th class="number">Billed</th></tr></thead>
+          <tbody id="seriesRows"></tbody>
+        </table></div>
+      </details>
+
+      <h2>Doctors</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Doctor</th><th class="number">Completed</th><th class="number">No-show</th><th class="number">Cancelled</th>
+          <th class="number">Not billed yet</th><th class="number">Billed</th><th class="number">Patients paid</th><th class="number">Patients still owe</th></tr></thead>
+        <tbody id="doctorRows"></tbody>
+      </table></div>
+
+      <h2>Services and packages</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Service or package</th><th class="number">How many</th><th class="number">Billed</th><th class="number">Share</th></tr></thead>
+        <tbody id="serviceRows"></tbody>
+      </table></div>
+    </section>
+
+    <section id="packages" hidden>
+      <div class="interactive-toolbar">
+        <button type="button" class="btn primary" id="newPackage">New package…</button>
+        <span class="muted">A package is billed at one price for everything in it. Bills already made do not change.</span>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Package</th><th>Contains</th><th class="number">Singly</th><th class="number">Package price</th><th>Offered</th><th>Actions</th></tr></thead>
+        <tbody id="packageRows"></tbody>
+      </table></div>
+    </section>
+
+    <section id="prices" hidden>
+      <div class="interactive-toolbar">
+        <label>Price list <select id="priceList"></select></label>
+        <label id="listActiveLabel"><input type="checkbox" id="listActive"> For new bills</label>
+        <button type="button" class="btn" id="renameList">Rename…</button>
+        <button type="button" class="btn" id="newList">New price list…</button>
+        <button type="button" class="btn" id="newService">New service…</button>
+      </div>
+      <p class="muted note" id="priceNote"></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Service or package</th><th class="number">Standard price (JOD)</th><th class="number" id="listPriceHead"></th><th>Offered</th></tr></thead>
+        <tbody id="priceRows"></tbody>
+      </table></div>
+    </section>
+
+    <section id="staff" hidden>
+      <div class="interactive-toolbar">
+        <button type="button" class="btn primary" id="newPerson">Add person…</button>
+        <span class="muted">These names are chosen after signing in. So that a person can sign in, add a username under Users too.</span>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Works as</th><th>Details</th><th>Actions</th></tr></thead>
+        <tbody id="staffRows"></tbody>
+      </table></div>
+    </section>
+
+    <section id="users" hidden>
+      <div class="interactive-toolbar">
+        <button type="button" class="btn primary" id="newUser">Add user…</button>
+        <span class="muted">You choose the username and the password of each person. They need no email address.</span>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Username</th><th>Name</th><th>Roles</th><th>Actions</th></tr></thead>
+        <tbody id="userRows"></tbody>
+      </table></div>
+    </section>
+  </main>
+
+  <div class="tooltip" id="tooltip" hidden></div>
+
+  <!-- New service, new price list or another name for one -->
+  <dialog id="nameDialog" aria-labelledby="nameTitle">
+    <form id="nameForm" novalidate>
+      <h3 id="nameTitle"></h3>
+      <label class="amount-row">Name <input id="nameText" maxlength="100" autocomplete="off" dir="auto"></label>
+      <label class="amount-row" id="namePriceRow">Standard price (JOD) <input id="namePrice" inputmode="decimal" autocomplete="off"></label>
+      <p class="error-banner" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="packageDialog" aria-labelledby="packageTitle">
+    <form id="packageForm" novalidate>
+      <h3 id="packageTitle"></h3>
+      <label class="amount-row">Name <input id="packageName" maxlength="255" autocomplete="off" dir="auto"></label>
+      <div id="packageLines"></div>
+      <div class="add-line">
+        <select id="addService" aria-label="Service to add"></select>
+        <button type="button" class="btn" id="addLine">Add</button>
+      </div>
+      <p class="amount-row"><span>All of it singly, at standard prices</span><span id="packageSum"></span></p>
+      <label class="amount-row total">Package price (JOD) <input id="packagePrice" inputmode="decimal" autocomplete="off"></label>
+      <p class="error-banner" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save package</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- The fields with data-for are only for these kinds of staff -->
+  <dialog id="personDialog" aria-labelledby="personTitle">
+    <form id="personForm" novalidate>
+      <h3 id="personTitle"></h3>
+      <label class="amount-row">Works as
+        <select id="personRole">
+          <option value="doctor">Doctor</option>
+          <option value="assistant">Assistant</option>
+          <option value="accountant">Accountant</option>
+        </select></label>
+      <label class="amount-row">First name <input name="firstName" maxlength="100" autocomplete="off" dir="auto"></label>
+      <label class="amount-row">Last name <input name="lastName" maxlength="100" autocomplete="off" dir="auto"></label>
+      <label class="amount-row" data-for="doctor">Speciality <input name="speciality" maxlength="100" autocomplete="off" dir="auto"></label>
+      <label class="amount-row" data-for="doctor">Department <input name="department" maxlength="100" autocomplete="off" dir="auto"></label>
+      <label class="amount-row" data-for="assistant">Works with <select id="personDoctor"></select></label>
+      <label class="amount-row" data-for="assistant accountant">Title (optional) <input name="title" maxlength="100" autocomplete="off" dir="auto"></label>
+      <label class="amount-row" data-for="assistant accountant">Phone (optional) <input name="phone" maxlength="30" autocomplete="off" inputmode="tel"></label>
+      <label id="personActiveRow"><input type="checkbox" id="personActive"> Works here</label>
+      <p class="muted" id="personLeaves"></p>
+      <p class="error-banner" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save person</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="userDialog" aria-labelledby="userTitle">
+    <form id="userForm" novalidate>
+      <h3 id="userTitle"></h3>
+      <label class="amount-row">Username <input id="userUsername" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label class="amount-row">Name of the person <input id="userName" maxlength="100" autocomplete="off" dir="auto"></label>
+      <fieldset class="roles" id="userRoles"><legend>May work as</legend></fieldset>
+      <label class="amount-row" id="userPasswordRow">Password (at least 8 characters) <input id="userPassword" type="text" maxlength="128" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <p class="muted" id="userHint"></p>
+      <p class="error-banner" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary" id="userSave"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="passwordDialog" aria-labelledby="passwordTitle">
+    <form id="passwordForm" novalidate>
+      <h3 id="passwordTitle"></h3>
+      <label class="amount-row">New password (at least 8 characters) <input id="newPassword" type="text" maxlength="128" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <p class="muted">The old password stops working, and the person has to sign in again.</p>
+      <p class="error-banner" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Send me the code</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- New users and passwords count only after this -->
+  <dialog id="codeDialog" aria-labelledby="codeTitle">
+    <form id="codeForm" novalidate>
+      <h3 id="codeTitle">Confirm with the code</h3>
+      <p class="muted" id="codeText" role="status"></p>
+      <label class="amount-row">Code <input id="code" inputmode="numeric" maxlength="20" autocomplete="one-time-code"></label>
+      <p class="error-banner" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="button" class="btn" id="newCode">Send a new code</button>
+        <button type="submit" class="btn primary">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="manager.js"></script>
+</body>
+</html>

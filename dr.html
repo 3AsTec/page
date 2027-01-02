@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Record</title>
+  <script src="address.js"></script>
+  <script src="online.js"></script>
+  <script src="user-bar.js"></script>
+  <script src="followup.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1e293b;
+      background-color: #f8fafc;
+      line-height: 1.6;
+    }
+
+    /* This page has no body padding: give the user bar (user-bar.js) its own strip. */
+    body .user-bar {
+      max-width: none;
+      margin: 0;
+      padding: 0.6rem 1.5rem;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    /* Main 2/3 and 1/3 Grid Container */
+    .split-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      min-height: 100vh;
+      max-width: 1400px;
+      margin: 0 auto;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Left Section (2/3) */
+    .left-panel {
+      background-color: #ffffff;
+      padding: 2.5rem 3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* Top Header for Left Panel */
+    .panel-header {
+      padding-bottom: 1rem;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .panel-header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .back-link {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #0284c7;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Patient Header Card */
+    .patient-header {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #0284c7; /* Medical blue accent */
+      border-radius: 8px;
+      padding: 1.75rem;
+    }
+
+    .section-header {
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #0284c7;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .patient-label {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-bottom: 0.15rem;
+    }
+
+    .patient-name {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 1.25rem;
+      text-align: start;
+    }
+
+    .patient-meta {
+      display: flex;
+      gap: 1.5rem 2.5rem;
+      flex-wrap: wrap;
+      padding-top: 1rem;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .meta-item span {
+      display: block;
+    }
+
+    .meta-title {
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .meta-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    /* Current visit strip */
+    .visit-strip {
+      display: flex;
+      gap: 1.5rem 2.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .badge.in_clinic { background: #fef3c7; color: #92400e; }
+    .badge.upcoming  { background: #e0f2fe; color: #075985; }
+    .badge.completed { background: #dcfce7; color: #166534; }
+    .badge.checked_in { background: #ede9fe; color: #5b21b6; }
+    .badge.no_show   { background: #fee2e2; color: #991b1b; }
+    .badge.cancelled { background: #f1f5f9; color: #64748b; }
+
+    /* Clinical Inputs Section */
+    .clinical-section {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.75rem;
+    }
+
+    .clinical-section h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 1.25rem;
+    }
+
+    .clinical-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.4rem;
+    }
+
+    .form-group textarea {
+      width: 100%;
+      min-height: 95px;
+      padding: 0.75rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: #1e293b;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      resize: vertical;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .form-group textarea:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+
+    .form-group textarea:disabled {
+      opacity: 0.6;
+    }
+
+    /* Save bar under the notes */
+    .save-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .save-status {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .follow-up-section {
+      margin-top: 1.5rem;
+    }
+
+    .follow-up-states {
+      list-style: none;
+      margin: 0.75rem 0 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-size: 0.92rem;
+    }
+
+    .follow-up-states li {
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .follow-up-states li.pending { background: #fffbeb; border-color: #fde68a; }
+    .follow-up-states li.booked  { background: #f0fdf4; border-color: #bbf7d0; }
+
+    .follow-up-states .muted {
+      display: block;
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+
+    .form-group textarea[readonly] {
+      background-color: #f8fafc;
+      cursor: default;
+    }
+
+    .save-status.dirty {
+      color: #b45309;
+      font-weight: 600;
+    }
+
+    .save-actions {
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      padding: 0.6rem 1.1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #0284c7;
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #0369a1;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #0284c7;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .error-banner {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.9rem;
+    }
+
+    /* Right Section (1/3) */
+    .right-panel {
+      background-color: #f1f5f9;
+      border-left: 1px solid #e2e8f0;
+      padding: 2.5rem 2rem;
+    }
+
+    .right-panel h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      color: #0f172a;
+    }
+
+    .sidebar-widget {
+      display: block;
+      background: #ffffff;
+      padding: 1.5rem;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #0284c7;
+      margin-bottom: 1.25rem;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a.sidebar-widget:hover {
+      border-color: #0284c7;
+    }
+
+    .sidebar-widget.past-visit {
+      border-left-color: #94a3b8; /* Subtle slate border for older visits */
+    }
+
+    .sidebar-widget h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0284c7;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sidebar-widget.past-visit h3 {
+      color: #475569;
+    }
+
+    .visit-detail {
+      margin-bottom: 0.9rem;
+    }
+
+    .visit-detail:last-child {
+      margin-bottom: 0;
+    }
+
+    .visit-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 0.2rem;
+    }
+
+    .visit-value {
+      font-size: 0.95rem;
+      color: #1e293b;
+      font-weight: 500;
+    }
+
+    .visit-value.muted {
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    .empty-history {
+      color: #64748b;
+      font-size: 0.95rem;
+    }
+
+    /* Responsive: Stack columns on smaller screens */
+    @media (max-width: 900px) {
+      .clinical-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .split-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .right-panel {
+        border-left: none;
+        border-top: 1px solid #e2e8f0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="split-layout">
+    <!-- Left Column: Two-Thirds -->
+    <main class="left-panel">
+      <header class="panel-header">
+        <h1 id="doctorName">Loading…</h1>
+        <a class="back-link" id="backLink" href="drschdl.html">← Back to schedule</a>
+      </header>
+
+      <div class="error-banner" id="errorBanner" hidden></div>
+
+      <!-- Patient Header Section -->
+      <section class="patient-header" id="patientSection" hidden>
+        <h2 class="section-header">Patient Record</h2>
+
+        <div class="patient-label">Name</div>
+        <h3 class="patient-name" id="patientName" dir="auto"></h3>
+
+        <div class="patient-meta">
+          <div class="meta-item">
+            <span class="meta-title">Patient ID</span>
+            <span class="meta-value" id="patientId"></span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-title">Date of Birth</span>
+            <span class="meta-value" id="patientDob"></span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-title">Age</span>
+            <span class="meta-value" id="patientAge"></span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-title">Gender</span>
+            <span class="meta-value" id="patientGender"></span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-title">Phone</span>
+            <span class="meta-value" id="patientPhone"></span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-title">National ID</span>
+            <span class="meta-value" id="patientNationalId"></span>
+          </div>
+        </div>
+
+        <div class="visit-strip">
+          <div class="meta-item">
+            <span class="meta-title">This Visit</span>
+            <span class="meta-value" id="visitWhen"></span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-title">Reason</span>
+            <span class="meta-value" id="visitReason"></span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-title">Status</span>
+            <span><span class="badge" id="visitStatus"></span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Clinical Documentation Section -->
+      <section class="clinical-section" id="notesSection" hidden>
+        <h2>Clinical Notes</h2>
+        <form id="notesForm">
+          <div class="clinical-grid">
+            <div class="form-group">
+              <label for="symptoms">Symptoms</label>
+              <textarea id="symptoms" name="symptoms" dir="auto" placeholder="Enter patient symptoms..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="diagnosis">Diagnosis</label>
+              <textarea id="diagnosis" name="diagnosis" dir="auto" placeholder="Enter diagnosis..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="procedures">Procedures</label>
+              <textarea id="procedures" name="procedures" dir="auto" placeholder="Enter procedures performed or planned..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="lab">Lab</label>
+              <textarea id="lab" name="lab" dir="auto" placeholder="Enter lab orders or results..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="radiology">Radiology</label>
+              <textarea id="radiology" name="radiology" dir="auto" placeholder="Enter imaging orders or findings..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="medications">Medications</label>
+              <textarea id="medications" name="medications" dir="auto" placeholder="Enter prescribed medications and dosage..."></textarea>
+            </div>
+          </div>
+
+          <div class="save-bar">
+            <span class="save-status" id="saveStatus">Not saved yet</span>
+            <div class="save-actions">
+              <button type="submit" class="btn btn-secondary" id="saveButton">Save Notes</button>
+              <button type="button" class="btn btn-primary" id="callInButton" hidden>Call In Patient</button>
+              <button type="button" class="btn btn-primary" id="completeButton" hidden>Save &amp; Complete Visit</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Follow-up: the doctor asks; an assistant agrees the date with the patient and books it -->
+      <section class="clinical-section follow-up-section" id="followUpSection" hidden>
+        <h2>Follow-up</h2>
+        <ul class="follow-up-states" id="followUpStates"></ul>
+        <button type="button" class="btn btn-secondary" id="followUpButton" hidden>Request Follow-up…</button>
+      </section>
+    </main>
+
+    <!-- Right Column: One-Third -->
+    <aside class="right-panel">
+      <h2>Visits History</h2>
+      <div id="historyList">
+        <p class="empty-history">Loading…</p>
+      </div>
+    </aside>
+  </div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Patient record & clinical notes for one visit: dr.html?visit=ID
+//   GET /api/visits/{id}             the visit
+//   GET /api/patients/{id}           patient details
+//   GET /api/doctors/{id}            doctor name
+//   GET /api/visits/{id}/notes       saved notes
+//   PUT /api/visits/{id}/notes       save notes
+//   PATCH /api/visits/{id}           call in / mark completed (the doctor's two status steps)
+//   GET /api/patients/{id}/visits    history with diagnosis
+//   GET/POST /api/visits/{id}/follow-ups   follow-up requests for the assistant
+//   /api/events                      live status and follow-up changes
+// Doctors write the notes; other roles see them read-only.
+// ---------------------------------------------------------------------------
+
+if (!window.HOPRMS.requireUser()) throw new Error("No user chosen");
+const isDoctor = window.HOPRMS.role === "doctor";
+
+const NOTE_FIELDS = ["symptoms", "diagnosis", "procedures", "lab", "radiology", "medications"];
+const STATUS_LABELS = {
+  upcoming: "Upcoming", checked_in: "Waiting", in_clinic: "In Clinic",
+  completed: "Completed", no_show: "No-show", cancelled: "Cancelled"
+};
+
+const visitId = Number(new URLSearchParams(location.search).get("visit"));
+
+const state = {
+  visit: null,
+  savedNotes: null,   // what the server has, to know when the form has unsaved changes
+  saving: false
+};
+
+const els = {
+  error: document.getElementById("errorBanner"),
+  form: document.getElementById("notesForm"),
+  saveStatus: document.getElementById("saveStatus"),
+  saveButton: document.getElementById("saveButton"),
+  completeButton: document.getElementById("completeButton"),
+  callInButton: document.getElementById("callInButton"),
+  history: document.getElementById("historyList"),
+  followUpSection: document.getElementById("followUpSection"),
+  followUpStates: document.getElementById("followUpStates"),
+  followUpButton: document.getElementById("followUpButton")
+};
+
+// ---------- Helpers ----------
+
+async function api(path, options = {}) {
+  const response = await fetch(path, {
+    ...options,
+    headers: { "Content-Type": "application/json", ...window.HOPRMS.headers(), ...(options.headers || {}) }
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || `Request failed (${response.status})`);
+  return body;
+}
+
+function showError(message) {
+  els.error.textContent = message;
+  els.error.hidden = !message;
+}
+
+function el(tag, props = {}, children = []) {
+  const node = document.createElement(tag);
+  Object.assign(node, props);
+  for (const child of children) node.append(child);
+  return node;
+}
+
+function setText(id, text) {
+  document.getElementById(id).textContent = text;
+}
+
+// "2026-12-13" -> "December 13, 2026" (parsed as a local date, not UTC)
+function formatDate(iso) {
+  if (!iso) return "—";
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "2-digit" });
+}
+
+// "13:05" -> "01:05 PM"
+function formatTime(hhmm) {
+  const [h, m] = hhmm.split(":").map(Number);
+  return `${String(h % 12 || 12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
+}
+
+// "2026-12-13T09:25:00" -> "Dec 13, 09:25 AM"
+function formatSavedAt(isoDateTime) {
+  const [date, time] = isoDateTime.split("T");
+  const [y, m, d] = date.split("-").map(Number);
+  const day = new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return `${day}, ${formatTime(time.slice(0, 5))}`;
+}
+
+// ---------- Loading ----------
+
+async function load() {
+  if (!visitId) {
+    setText("doctorName", "No visit selected");
+    showError("Open this page from a doctor's schedule (dr.html?visit=ID).");
+    els.history.replaceChildren();
+    return;
+  }
+
+  try {
+    const visit = await api(`api/visits/${visitId}`);
+    state.visit = visit;
+    document.getElementById("backLink").href =
+      `drschdl.html?doctor=${visit.doctorId}&date=${encodeURIComponent(visit.date)}`;
+
+    // Everything else only needs the visit, so load it in parallel.
+    const [doctor, patient, notes] = await Promise.all([
+      api(`api/doctors/${visit.doctorId}`),
+      api(`api/patients/${visit.patient.id}`),
+      api(`api/visits/${visitId}/notes`)
+    ]);
+
+    const doctorName = `Dr. ${doctor.firstName} ${doctor.lastName}`.trim();
+    setText("doctorName", doctorName);
+    document.title = `${patient.name} — ${doctorName}`;
+    renderPatient(patient);
+    renderVisit(visit);
+    fillNotes(notes);
+    document.getElementById("patientSection").hidden = false;
+    document.getElementById("notesSection").hidden = false;
+    els.followUpSection.hidden = false;
+
+    loadHistory(visit.patient.id);
+    loadFollowUps();
+    connectLiveUpdates();
+  } catch (err) {
+    setText("doctorName", "Patient Record");
+    showError(`Could not load this visit: ${err.message}`);
+    els.history.replaceChildren();
+  }
+}
+
+function renderPatient(p) {
+  setText("patientName", p.name);
+  setText("patientId", p.id);
+  setText("patientDob", formatDate(p.dob));
+  setText("patientAge", p.age != null ? `${p.age} years` : "—");
+  setText("patientGender", p.gender === "F" ? "Female" : p.gender === "M" ? "Male" : "—");
+  setText("patientPhone", p.phone || "—");
+  setText("patientNationalId", p.nationalId || "—");
+}
+
+function renderVisit(v) {
+  setText("visitWhen", `${formatDate(v.date)} • ${formatTime(v.time)}`);
+  setText("visitReason", v.reason || "—");
+  const badge = document.getElementById("visitStatus");
+  badge.textContent = STATUS_LABELS[v.status] || v.status;
+  badge.className = `badge ${v.status}`;
+  // The doctor's two status steps: call a waiting patient in, then complete the visit.
+  const today = v.date === localDateString(new Date());
+  els.callInButton.hidden = !(isDoctor && today && v.status === "checked_in");
+  els.completeButton.hidden = !(isDoctor && v.status === "in_clinic");
+  renderFollowUps();
+}
+
+function localDateString(d) {
+  const pad = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+// ---------- Follow-up ----------
+
+state.followUps = [];
+
+async function loadFollowUps() {
+  try {
+    state.followUps = await api(`api/visits/${visitId}/follow-ups`);
+  } catch (err) {
+    showError(`Could not load follow-up requests: ${err.message}`);
+  }
+  renderFollowUps();
+}
+
+function renderFollowUps() {
+  const list = state.followUps || [];
+  if (list.length === 0) {
+    els.followUpStates.replaceChildren(el("li", {
+      textContent: isDoctor ? "No follow-up requested for this visit." : "The doctor has not asked for a follow-up."
+    }));
+  } else {
+    els.followUpStates.replaceChildren(...list.map(f => el("li", { className: f.status }, [
+      el("strong", { textContent: window.HOPRMSFollowUp.describe(f) }),
+      ...(f.note ? [el("span", { className: "muted", textContent: `Note: ${f.note}`, dir: "auto" })] : [])
+    ])));
+  }
+  // A doctor can ask once the patient has been seen, unless a request is already open or booked.
+  const v = state.visit;
+  const open = list.some(f => f.status === "pending" || f.status === "booked");
+  els.followUpButton.hidden = !(isDoctor && v && (v.status === "in_clinic" || v.status === "completed") && !open);
+}
+
+els.followUpButton.addEventListener("click", () => {
+  window.HOPRMSFollowUp.open(state.visit, () => loadFollowUps());
+});
+
+async function callIn() {
+  els.callInButton.disabled = true;
+  try {
+    const visit = await api(`api/visits/${visitId}`, { method: "PATCH", body: JSON.stringify({ status: "in_clinic" }) });
+    state.visit = visit;
+    renderVisit(visit);
+    showError("");
+  } catch (err) {
+    showError(`Could not call the patient in: ${err.message}`);
+  } finally {
+    els.callInButton.disabled = false;
+  }
+}
+els.callInButton.addEventListener("click", callIn);
+
+// Only doctors write clinical notes.
+if (!isDoctor) {
+  for (const f of NOTE_FIELDS) els.form.elements[f].readOnly = true;
+  els.saveButton.hidden = true;
+}
+
+async function loadHistory(patientId) {
+  try {
+    const visits = await api(`api/patients/${patientId}/visits`);
+    renderHistory(visits.filter(v => v.id !== visitId));
+  } catch (err) {
+    els.history.replaceChildren(el("p", { className: "empty-history", textContent: `Could not load history: ${err.message}` }));
+  }
+}
+
+function renderHistory(visits) {
+  if (visits.length === 0) {
+    els.history.replaceChildren(el("p", { className: "empty-history", textContent: "No other visits." }));
+    return;
+  }
+  els.history.replaceChildren(...visits.map((v, i) => {
+    const title = el("h3", {}, [
+      el("span", { textContent: formatDate(v.date) }),
+      el("span", { className: `badge ${v.status}`, textContent: STATUS_LABELS[v.status] || v.status })
+    ]);
+    const detail = (label, value, muted = false) => el("div", { className: "visit-detail" }, [
+      el("span", { className: "visit-label", textContent: label }),
+      el("p", { className: `visit-value${muted ? " muted" : ""}`, textContent: value, dir: "auto" })
+    ]);
+    // Each card opens that visit's record.
+    return el("a", {
+      className: `sidebar-widget${i === 0 ? "" : " past-visit"}`,
+      href: `dr.html?visit=${v.id}`,
+      title: "Open this visit"
+    }, [
+      title,
+      detail("Doctor", v.doctorName),
+      detail("Reason", v.reason || "—"),
+      v.diagnosis
+        ? detail("Brief of Diagnosis", v.diagnosis)
+        : detail("Brief of Diagnosis", "No notes recorded", true)
+    ]);
+  }));
+}
+
+// ---------- Notes form ----------
+
+function readForm() {
+  const values = {};
+  for (const f of NOTE_FIELDS) values[f] = els.form.elements[f].value;
+  return values;
+}
+
+function fillNotes(notes) {
+  for (const f of NOTE_FIELDS) els.form.elements[f].value = notes[f] || "";
+  state.savedNotes = readForm();
+  const saved = notes.updatedAt ? `Saved ${formatSavedAt(notes.updatedAt)}` : "Not saved yet";
+  showSaveStatus(isDoctor ? saved : `Read only: clinical notes are written by the doctor. ${saved}.`);
+}
+
+function isDirty() {
+  if (!state.savedNotes) return false;
+  const now = readForm();
+  // Compare trimmed, as the server trims before saving.
+  return NOTE_FIELDS.some(f => now[f].trim() !== state.savedNotes[f].trim());
+}
+
+function showSaveStatus(text, dirty = false) {
+  els.saveStatus.textContent = text;
+  els.saveStatus.classList.toggle("dirty", dirty);
+}
+
+function setBusy(busy) {
+  state.saving = busy;
+  els.saveButton.disabled = busy;
+  els.completeButton.disabled = busy;
+}
+
+async function saveNotes() {
+  if (state.saving) return false;
+  setBusy(true);
+  showSaveStatus("Saving…");
+  try {
+    const saved = await api(`api/visits/${visitId}/notes`, {
+      method: "PUT",
+      body: JSON.stringify(readForm())
+    });
+    fillNotes(saved);
+    showError("");
+    loadHistory(state.visit.patient.id); // the diagnosis shown in history may have changed
+    return true;
+  } catch (err) {
+    showSaveStatus("Not saved — unsaved changes", true);
+    showError(`Could not save notes: ${err.message}`);
+    return false;
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function saveAndComplete() {
+  if (!(await saveNotes())) return;
+  setBusy(true);
+  try {
+    const visit = await api(`api/visits/${visitId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status: "completed" })
+    });
+    state.visit = visit;
+    renderVisit(visit);
+  } catch (err) {
+    showError(`Notes saved, but the visit could not be marked completed: ${err.message}`);
+  } finally {
+    setBusy(false);
+  }
+}
+
+els.form.addEventListener("submit", e => {
+  e.preventDefault();
+  saveNotes();
+});
+els.completeButton.addEventListener("click", saveAndComplete);
+els.form.addEventListener("input", () => {
+  if (isDirty()) showSaveStatus("Unsaved changes", true);
+});
+
+// Ctrl+S / Cmd+S saves instead of the browser's "save page".
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && state.savedNotes && isDoctor) {
+    e.preventDefault();
+    saveNotes();
+  }
+});
+
+// Warn before leaving with unsaved notes.
+window.addEventListener("beforeunload", e => {
+  if (isDirty()) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+
+// ---------- Live updates ----------
+
+function connectLiveUpdates() {
+  const source = new LiveEvents("api/events");
+  source.addEventListener("visit-updated", e => {
+    const v = JSON.parse(e.data);
+    if (v.id === visitId) {
+      state.visit = v;
+      renderVisit(v);
+    } else if (state.visit && v.patient.id === state.visit.patient.id) {
+      loadHistory(v.patient.id);
+    }
+  });
+  source.addEventListener("follow-up-updated", e => {
+    if (JSON.parse(e.data).visitId === visitId) loadFollowUps();
+  });
+}
+
+load();
+</script>
+</body>
+</html>
